@@ -7,9 +7,9 @@ idea and pull request genuinely matters. 中文或英文都可以。
 
 | You want to… | Do this |
 |---|---|
-| Report a bug | [Open a bug report](https://github.com/LorraineWong/LiteCap/issues/new?template=bug_report.yml) — include your OS version and steps to reproduce |
-| Suggest a feature | [Open a feature request](https://github.com/LorraineWong/LiteCap/issues/new?template=feature_request.yml) — describe the problem first, then your idea |
-| Ask a question or share a tip | [Start a discussion](https://github.com/LorraineWong/LiteCap/discussions) |
+| Report a bug | [Open a bug report](https://github.com/zerovora-studio/litecap/issues/new?template=bug_report.yml) — include your OS version and steps to reproduce |
+| Suggest a feature | [Open a feature request](https://github.com/zerovora-studio/litecap/issues/new?template=feature_request.yml) — describe the problem first, then your idea |
+| Ask a question or share a tip | [Start a discussion](https://github.com/zerovora-studio/litecap/discussions) |
 | Fix something or add a feature | Read on, then open a pull request |
 
 For anything bigger than a small fix, please open an issue first so we can agree on the approach before you spend time on it.

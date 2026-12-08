@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Only the [latest release](https://github.com/LorraineWong/LiteCap/releases/latest) receives fixes.
+Only the [latest release](https://github.com/zerovora-studio/litecap/releases/latest) receives fixes.
 
 ## Reporting a vulnerability
 
 Please **do not** open a public issue for security problems.
 Use GitHub's private reporting instead: **Security → Report a vulnerability** on this repository
-([direct link](https://github.com/LorraineWong/LiteCap/security/advisories/new)).
+([direct link](https://github.com/zerovora-studio/litecap/security/advisories/new)).
 
 Include what you found, how to reproduce it, and which version and OS you used.
 You should get a reply within a week. This is a one-person project, so please allow reasonable time for a fix

@@ -132,6 +132,7 @@ enum L {
         "login_t": ("登录时启动", "Open at login"),
         "login_d": ("建议先把 LiteCap 放进“应用程序”文件夹", "Move LiteCap to Applications first"),
         "about_ver": ("{0}  {1}  ·  轻量截图：JPG 永远小于上限，也可存 PNG", "{0}  {1}  ·  JPG always under the limit, or lossless PNG"),
+        "copyright": ("© 2026 Zerovora Studio · MIT 许可", "© 2026 Zerovora Studio · MIT License"),
         "open_logs": ("打开日志文件夹", "Open log folder"),
         "link_github": ("GitHub 主页", "GitHub"),
         "link_feedback": ("反馈问题", "Send feedback"),

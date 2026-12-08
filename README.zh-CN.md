@@ -1,9 +1,11 @@
 # LiteCap 中文说明
 
+出品：[Zerovora Studio](https://github.com/zerovora-studio)
+
 [English](README.md)
 
-<a href="https://github.com/LorraineWong/LiteCap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/LorraineWong/LiteCap?color=2563eb"></a>
-<a href="https://github.com/LorraineWong/LiteCap/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/LorraineWong/LiteCap/total?color=0891b2"></a>
+<a href="https://github.com/zerovora-studio/litecap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zerovora-studio/litecap?color=2563eb"></a>
+<a href="https://github.com/zerovora-studio/litecap/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/zerovora-studio/litecap/total?color=0891b2"></a>
 <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%2013%2B-0f766e">
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1e3a8a"></a>
 
@@ -25,19 +27,19 @@
 ## 安装
 
 **Windows 10 / 11**
-1. 下载 **[LiteCap.exe](https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.exe)**，双击运行，图标出现在右下角托盘
+1. 下载 **[LiteCap.exe](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.exe)**，双击运行，图标出现在右下角托盘
 2. 出现 "Windows protected your PC" 时：More info → Run anyway
 
 只有一个文件，不用安装。开启「开机启动」前，先把 exe 放到固定文件夹（不要放在"下载"里）。
 
 **macOS 13 及以上（M 系列和 Intel 都支持）**
-1. 下载 **[LiteCap.dmg](https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.dmg)**，打开后把 LiteCap 拖进「应用程序」
+1. 下载 **[LiteCap.dmg](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.dmg)**，打开后把 LiteCap 拖进「应用程序」
 2. 第一次打开会被拦截：系统设置 → 隐私与安全性 → 仍要打开
 3. 系统设置 → 隐私与安全性 → 屏幕录制：打开 LiteCap，然后退出并重新打开 LiteCap
 
 > 每次更新版本后，要把屏幕录制里 LiteCap 的开关关掉再打开。截图全黑就是这个原因。
 
-**更新**：到 [Releases](https://github.com/LorraineWong/LiteCap/releases) 下载新版，替换旧文件即可，设置会保留。
+**更新**：到 [Releases](https://github.com/zerovora-studio/litecap/releases) 下载新版，替换旧文件即可，设置会保留。
 
 ## 快捷键
 
@@ -58,7 +60,7 @@
 
 在识别文字窗口点 **译成英文 / 译成中文**（自动判断方向）。会先把折行合并成句子再翻译，结果自动复制；点 **显示原文** 切回。
 
-- **Windows**：用 OPUS-MT 模型在本机运行。第一次使用时会询问是否下载翻译包（约 170 MB，只需一次），存在 `%LOCALAPPDATA%\LiteCap\translate`。公司网络拦截下载时，可以用浏览器从 [translate-pack-1](https://github.com/LorraineWong/LiteCap/releases/tag/translate-pack-1) 下载 `LiteCap-Translate-1.zip`，再在 LiteCap 提示时选择这个文件。
+- **Windows**：用 OPUS-MT 模型在本机运行。第一次使用时会询问是否下载翻译包（约 170 MB，只需一次），存在 `%LOCALAPPDATA%\LiteCap\translate`。公司网络拦截下载时，可以用浏览器从 [translate-pack-1](https://github.com/zerovora-studio/litecap/releases/tag/translate-pack-1) 下载 `LiteCap-Translate-1.zip`，再在 LiteCap 提示时选择这个文件。
 - **macOS 15 及以上**：用系统自带的「翻译」，第一次使用时系统会提示下载语言。macOS 13–14 不显示翻译按钮。
 
 翻译质量：看懂意思没问题，专业术语可能生硬，不适合直接对外发布。
@@ -74,9 +76,9 @@
 
 LiteCap 是一个免费的个人业余项目，自己每天在用，分享出来希望对别人也有帮助。没有付费版，不收集任何数据。欢迎任何形式的反馈：
 
-- **遇到问题**：[提交 Bug](https://github.com/LorraineWong/LiteCap/issues/new?template=bug_report.yml)
-- **想要新功能**：[提建议](https://github.com/LorraineWong/LiteCap/issues/new?template=feature_request.yml)
-- **使用心得、提问、随便聊聊**：[Discussions](https://github.com/LorraineWong/LiteCap/discussions)
+- **遇到问题**：[提交 Bug](https://github.com/zerovora-studio/litecap/issues/new?template=bug_report.yml)
+- **想要新功能**：[提建议](https://github.com/zerovora-studio/litecap/issues/new?template=feature_request.yml)
+- **使用心得、提问、随便聊聊**：[Discussions](https://github.com/zerovora-studio/litecap/discussions)
 - **想一起开发**：先看 [CONTRIBUTING.md](CONTRIBUTING.md)。翻译、在不同系统版本上测试、小修复都非常欢迎
 
 中文或英文都可以。觉得好用的话，点个 ⭐ 能帮更多人找到它。
@@ -88,4 +90,4 @@ LiteCap 是一个免费的个人业余项目，自己每天在用，分享出来
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 Lorraine Wong
+[MIT](LICENSE) © 2026 Zerovora Studio

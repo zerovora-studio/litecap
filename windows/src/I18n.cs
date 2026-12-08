@@ -183,6 +183,7 @@ namespace LiteCap
             A("k_cancel", "取消截图", "Cancel");
             A("key_right", "右键", "R-click");
             A("about_ver", "{0}  v{1}  ·  轻量截图：JPG 永远小于上限，也可存 PNG", "{0}  v{1}  ·  JPG always under the limit, or lossless PNG");
+            A("copyright", "© 2026 Zerovora Studio · MIT 许可", "© 2026 Zerovora Studio · MIT License");
             A("save", "保存", "Save");
             A("cancel", "取消", "Cancel");
             A("err_dup", "{0} 和 {1} 的快捷键重复", "{0} and {1} use the same hotkey");

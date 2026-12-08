@@ -2,7 +2,7 @@
 
 All notable changes to LiteCap are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] — 2026-11-07
+## [1.1.0] — 2026-12-08
 
 ### Added
 - **PNG output**: Settings → Output → Format: JPG or PNG. PNG is lossless and has no size limit; the size limit applies to JPG only
@@ -17,6 +17,8 @@ All notable changes to LiteCap are documented here. The project follows [Semanti
 ### Changed
 - **Windows: Recognize text now defaults to Ctrl+3**, matching ⌘3 on macOS (a hotkey you already set is kept)
 - Tray / menu-bar header and the preview card show "PNG" when PNG output is selected
+- LiteCap is now published by Zerovora Studio: company and copyright in the app metadata and the About page; the repository moved to github.com/zerovora-studio/litecap
+- macOS bundle ID is now `com.zerovora.litecap`. Settings from the old ID are copied over on first launch; macOS asks for Screen Recording permission again once
 
 ## [1.0.0] — 2026-10-30
 
@@ -54,5 +56,5 @@ First public release, for Windows and macOS.
 - macOS: `LiteCap.dmg` with a universal app (Apple silicon + Intel, macOS 13+); ScreenCaptureKit capture on macOS 14+
 - Both builds are produced by GitHub Actions and attached to each release
 
-[1.1.0]: https://github.com/LorraineWong/LiteCap/releases/tag/v1.1.0
-[1.0.0]: https://github.com/LorraineWong/LiteCap/releases/tag/v1.0.0
+[1.1.0]: https://github.com/zerovora-studio/litecap/releases/tag/v1.1.0
+[1.0.0]: https://github.com/zerovora-studio/litecap/releases/tag/v1.0.0

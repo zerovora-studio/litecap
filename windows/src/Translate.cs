@@ -841,7 +841,7 @@ namespace LiteCap
     {
         public const int PackVersion = 1;
         public const int PackMB = 170;   // download size shown to the user
-        public const string PackUrl = "https://github.com/LorraineWong/LiteCap/releases/download/translate-pack-1/LiteCap-Translate-1.zip";
+        public const string PackUrl = "https://github.com/zerovora-studio/litecap/releases/download/translate-pack-1/LiteCap-Translate-1.zip";
         public const string PackPage = Ui.RepoUrl + "/releases/tag/translate-pack-1";
 
         static readonly object gate = new object();

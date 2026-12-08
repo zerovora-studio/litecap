@@ -450,6 +450,9 @@ namespace LiteCap
             Label ver = MakeLabel(L.F("about_ver", L.T("app"), Ui.Version), fSmall, Ui.InkSoft, Ui.Page);
             ver.Location = new Point(Ui.Px(2), ny + Ui.Px(6));
             page.Controls.Add(ver);
+            Label copy = MakeLabel(L.T("copyright"), fSmall, Ui.InkSoft, Ui.Page);
+            copy.Location = new Point(Ui.Px(2), ver.Top + ver.PreferredHeight + Ui.Px(4));
+            page.Controls.Add(copy);
             FlatButton logs = SmallButton(L.T("open_logs"), TextRenderer.MeasureText(L.T("open_logs"), fSmall).Width + Ui.Px(28));
             logs.BackColor = Ui.Page;
             logs.Location = new Point(contentW - logs.Width, ny);

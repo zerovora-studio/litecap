@@ -1,4 +1,4 @@
-// LiteCap - tray screenshot tool: JPG files always under a size limit (default 100 KB), or lossless PNG.
+// LiteCap by Zerovora Studio - tray screenshot tool: JPG files always under a size limit (default 100 KB), or lossless PNG.
 // Core: entry point, Win32 interop, shared UI helpers, hotkey model, settings, JPEG fitting.
 // Kept C# 5 compatible so it builds with the csc.exe that ships with Windows (.NET Framework 4.x).
 
@@ -19,7 +19,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("LiteCap")]
 [assembly: AssemblyDescription("Lightweight screenshot tool: JPG under a size limit, or PNG")]
 [assembly: AssemblyProduct("LiteCap")]
-[assembly: AssemblyCopyright("LiteCap")]
+[assembly: AssemblyCompany("Zerovora Studio")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 Zerovora Studio. MIT License.")]
 [assembly: AssemblyVersion("1.1.0.0")]
 [assembly: AssemblyFileVersion("1.1.0.0")]
 
@@ -233,7 +234,7 @@ namespace LiteCap
         public static readonly Color IconInk = Color.FromArgb(71, 85, 105);
         public static readonly Color Danger = Color.FromArgb(220, 38, 38);
         public const string Version = "1.1.0";
-        public const string RepoUrl = "https://github.com/LorraineWong/LiteCap";
+        public const string RepoUrl = "https://github.com/zerovora-studio/litecap";
 
         public static GraphicsPath Round(Rectangle r, int radius)
         {

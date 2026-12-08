@@ -4,21 +4,23 @@
 
 <h1 align="center">LiteCap</h1>
 
+<p align="center"><sub>by <a href="https://github.com/zerovora-studio">Zerovora Studio</a></sub></p>
+
 <p align="center">
   Screenshots that are always JPG and always under 100&nbsp;KB (or lossless PNG), copied to the clipboard as a file.<br>
   Annotation, offline text recognition and offline translation included. For Windows and macOS.
 </p>
 
 <p align="center">
-  <a href="https://github.com/LorraineWong/LiteCap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/LorraineWong/LiteCap?color=2563eb"></a>
-  <a href="https://github.com/LorraineWong/LiteCap/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/LorraineWong/LiteCap/total?color=0891b2"></a>
+  <a href="https://github.com/zerovora-studio/litecap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zerovora-studio/litecap?color=2563eb"></a>
+  <a href="https://github.com/zerovora-studio/litecap/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/zerovora-studio/litecap/total?color=0891b2"></a>
   <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%2013%2B-0f766e">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1e3a8a"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.exe">Download for Windows</a> ·
-  <a href="https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.dmg">Download for macOS</a> ·
+  <a href="https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.exe">Download for Windows</a> ·
+  <a href="https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.dmg">Download for macOS</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="README.zh-CN.md">中文说明</a>
 </p>
@@ -55,7 +57,7 @@ JPG that is already below the limit, at the highest quality that fits.
 
 ### Windows 10 / 11
 
-1. Download **[LiteCap.exe](https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.exe)** and double-click it. The icon appears in the system tray.
+1. Download **[LiteCap.exe](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.exe)** and double-click it. The icon appears in the system tray.
 2. If Windows shows "Windows protected your PC", click **More info → Run anyway** (the app is not code-signed).
 
 One file, no installer, nothing else to install — it uses the .NET Framework 4.x that ships with Windows.
@@ -63,7 +65,7 @@ Tip: put it in a fixed folder (not Downloads) before turning on "Start with Wind
 
 ### macOS 13 Ventura or later (Apple silicon and Intel)
 
-1. Download **[LiteCap.dmg](https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.dmg)**, open it and drag **LiteCap** into **Applications**.
+1. Download **[LiteCap.dmg](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.dmg)**, open it and drag **LiteCap** into **Applications**.
 2. Open LiteCap. The first time, macOS blocks it because it is not notarized:
    **System Settings → Privacy & Security → Open Anyway**, then confirm.
 3. In **System Settings → Privacy & Security → Screen Recording**, turn **LiteCap** on, then quit and reopen LiteCap.
@@ -73,7 +75,7 @@ Tip: put it in a fixed folder (not Downloads) before turning on "Start with Wind
 
 ### Updating
 
-Download the new version from [Releases](https://github.com/LorraineWong/LiteCap/releases) and replace the old file
+Download the new version from [Releases](https://github.com/zerovora-studio/litecap/releases) and replace the old file
 (Windows: quit LiteCap from the tray first). Settings are kept.
 
 ## Usage
@@ -105,7 +107,7 @@ automatically). Wrapped lines are joined into sentences first; the translation i
 
 - **Windows** runs OPUS-MT models with ONNX Runtime on your PC. The first time, LiteCap asks to download the
   translation pack once (about 170 MB, from this repository's
-  [translate-pack-1](https://github.com/LorraineWong/LiteCap/releases/tag/translate-pack-1) release) into
+  [translate-pack-1](https://github.com/zerovora-studio/litecap/releases/tag/translate-pack-1) release) into
   `%LOCALAPPDATA%\LiteCap\translate`. If the download is blocked (for example by a company proxy), download
   `LiteCap-Translate-1.zip` in your browser and choose it when LiteCap asks. After that, nothing goes online.
 - **macOS 15 or later** uses Apple's built-in Translation; macOS asks once to download the languages.
@@ -132,9 +134,9 @@ Logs are written only when an error occurs
 LiteCap is a free side project, built for daily use and shared in case it helps someone else. There is no paid
 version and no tracking. Feedback of any size is welcome:
 
-- **Something broken?** [Report a bug](https://github.com/LorraineWong/LiteCap/issues/new?template=bug_report.yml)
-- **Missing a feature?** [Suggest an idea](https://github.com/LorraineWong/LiteCap/issues/new?template=feature_request.yml)
-- **Questions, tips, or just saying hi** — [Discussions](https://github.com/LorraineWong/LiteCap/discussions)
+- **Something broken?** [Report a bug](https://github.com/zerovora-studio/litecap/issues/new?template=bug_report.yml)
+- **Missing a feature?** [Suggest an idea](https://github.com/zerovora-studio/litecap/issues/new?template=feature_request.yml)
+- **Questions, tips, or just saying hi** — [Discussions](https://github.com/zerovora-studio/litecap/discussions)
 - **Want to help build it?** Read [CONTRIBUTING.md](CONTRIBUTING.md). Translations, testing on other Windows/macOS
   versions, and small fixes are all great first contributions.
 
@@ -151,4 +153,4 @@ If LiteCap saves you time, a ⭐ helps other people find it.
 
 ## License
 
-[MIT](LICENSE) © 2026 Lorraine Wong
+[MIT](LICENSE) © 2026 Zerovora Studio
