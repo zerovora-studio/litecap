@@ -7,8 +7,15 @@
 <p align="center"><sub>by <a href="https://github.com/zerovora-studio">Zerovora Studio</a></sub></p>
 
 <p align="center">
-  Screenshots that are always JPG and always under 100&nbsp;KB, copied to the clipboard as a file.<br>
-  Annotation and offline text recognition included. For Windows and macOS.
+  Screenshots that are always JPG and always under 100&nbsp;KB (or lossless PNG), copied to the clipboard as a file.<br>
+  Annotation, offline text recognition and offline translation included. For Windows and macOS.
+</p>
+
+<p align="center">
+  <a href="https://github.com/zerovora-studio/litecap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zerovora-studio/litecap?color=2563eb"></a>
+  <a href="https://github.com/zerovora-studio/litecap/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/zerovora-studio/litecap/total?color=0891b2"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%2013%2B-0f766e">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1e3a8a"></a>
 </p>
 
 <p align="center">
@@ -30,9 +37,11 @@ JPG that is already below the limit, at the highest quality that fits.
 
 - **Region or full screen** — drag an area or click a window; full screen saves instantly
 - **Always under the limit** — default 100 KB (adjustable); quality is tuned automatically, resolution is reduced only as a last resort
+- **JPG or PNG** — JPG keeps the size limit; PNG is lossless with no limit (Settings → Output)
 - **Copied as a file** — paste straight into email, chat or upload fields
 - **Annotate** — rectangle, ellipse, arrow, pen, highlighter, text, mosaic; 8 colours, 3 sizes, undo
 - **Offline text recognition (OCR)** — built into the OS; nothing leaves your computer
+- **Offline translation** — translate recognized text between Chinese and English, on your computer
 - **Delayed capture** — 3-second countdown for right-click menus and hover tips
 - **English / Chinese interface** — English by default, switch in Settings
 
@@ -75,7 +84,7 @@ Download the new version from [Releases](https://github.com/zerovora-studio/lite
 |---|---|---|
 | Region capture (drag, or click a window) | `Ctrl+1` | `⌘1` |
 | Full screen (screen under the pointer) | `Ctrl+2` | `⌘2` |
-| Recognize text | tray menu / editor `O` / optional hotkey | `⌘3` / menu bar / editor `O` |
+| Recognize text | `Ctrl+3` / tray menu / editor `O` | `⌘3` / menu bar / editor `O` |
 | Region in 3 seconds | tray menu | menu bar |
 
 **Editor:** `R` rectangle · `E` ellipse · `A` arrow · `P` pen · `H` highlighter · `T` text · `M` mosaic · `1/2/3` size · `Ctrl/⌘+Z` undo · `O` recognize text
@@ -90,54 +99,58 @@ are in **Settings** (right-click the tray icon on Windows, click the menu-bar ic
   Settings → Time & language → Language & region → English or Chinese (Simplified) → ⋯ → Language options → install **Optical character recognition**.
 - **macOS** uses Apple's Vision framework; nothing to install.
 
+### Offline translation (Chinese ↔ English)
+
+In the text-recognition window, click **Translate to English / Translate to Chinese** (the direction is detected
+automatically). Wrapped lines are joined into sentences first; the translation is copied automatically, and
+**Show original** switches back.
+
+- **Windows** runs OPUS-MT models with ONNX Runtime on your PC. The first time, LiteCap asks to download the
+  translation pack once (about 170 MB, from this repository's
+  [translate-pack-1](https://github.com/zerovora-studio/litecap/releases/tag/translate-pack-1) release) into
+  `%LOCALAPPDATA%\LiteCap\translate`. If the download is blocked (for example by a company proxy), download
+  `LiteCap-Translate-1.zip` in your browser and choose it when LiteCap asks. After that, nothing goes online.
+- **macOS 15 or later** uses Apple's built-in Translation; macOS asks once to download the languages.
+  On macOS 13–14 the translate button is hidden.
+
+Quality is good enough to understand a text, not to publish it: technical terms can come out stiff.
+
 ## Build from source
 
-### Windows
+- **Windows:** double-click `windows/build.bat` (uses the C# compiler that ships with Windows; no Visual Studio needed).
+- **macOS:** `xcode-select --install` once, then `cd macos && ./build.sh`.
 
-Double-click `windows/build.bat`. It uses the C# compiler included with Windows
-(`%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`) and writes `windows/LiteCap.exe`.
-
-### macOS
-
-```bash
-xcode-select --install     # once
-cd macos
-./build.sh                 # produces LiteCap.app (ad-hoc signed)
-```
-
-Or run `macos/Install.command`, which builds, installs into Applications and opens the app.
-
-## Releasing
-
-GitHub Actions (`.github/workflows/release.yml`) builds both apps on every push. To publish a version:
-
-1. Set the version in `windows/src/Core.cs` (`AssemblyVersion`, `AssemblyFileVersion`) and `macos/Info.plist` (`CFBundleShortVersionString`).
-2. Add a `## [x.y.z]` section to `CHANGELOG.md`.
-3. Commit and push, then either run `git tag vx.y.z && git push origin vx.y.z`,
-   or on GitHub open **Releases → Draft a new release**, create tag `vx.y.z` on `main` and click **Publish release**.
-
-The workflow checks that the tag, both version numbers and the changelog agree, then attaches
-`LiteCap.exe` and `LiteCap.dmg` and the changelog notes to the release (about 3 minutes).
-
-## Project layout
-
-```
-windows/        C# WinForms tray app (C# 5, .NET Framework 4.x)
-  src/          Core, Overlay (editor), Ocr, OcrForm, SettingsForm, Tray, I18n, ...
-  build.bat
-macos/          Swift AppKit + SwiftUI menu-bar app
-  Sources/
-  Resources/    App and menu-bar icons
-  build.sh, Install.command
-docs/images/    Screenshots used in this README
-```
+Details, project layout and the release process are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Privacy
 
-LiteCap has no network code. Screenshots, recognized text and settings stay on your computer.
+Screenshots, recognized text, translations and settings stay on your computer. The only network access is the
+one-time download of the Windows translation pack, and only after you agree to it.
 Logs are written only when an error occurs
 (Windows: `%APPDATA%\LiteCap\logs`, macOS: `~/Library/Logs/LiteCap`).
 
----
+## Feedback and contributing
 
-© 2026 [Zerovora Studio](https://github.com/zerovora-studio). All rights reserved.
+LiteCap is a free side project, built for daily use and shared in case it helps someone else. There is no paid
+version and no tracking. Feedback of any size is welcome:
+
+- **Something broken?** [Report a bug](https://github.com/zerovora-studio/litecap/issues/new?template=bug_report.yml)
+- **Missing a feature?** [Suggest an idea](https://github.com/zerovora-studio/litecap/issues/new?template=feature_request.yml)
+- **Questions, tips, or just saying hi** — [Discussions](https://github.com/zerovora-studio/litecap/discussions)
+- **Want to help build it?** Read [CONTRIBUTING.md](CONTRIBUTING.md). Translations, testing on other Windows/macOS
+  versions, and small fixes are all great first contributions.
+
+Issues and discussions can be written in English or Chinese. 中文反馈同样欢迎。
+
+If LiteCap saves you time, a ⭐ helps other people find it.
+
+## Acknowledgements
+
+- Offline translation on Windows uses [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) models by Helsinki-NLP
+  (CC BY 4.0), the int8 ONNX conversion by [Xenova](https://huggingface.co/Xenova), and
+  [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). They are downloaded separately, not bundled.
+- Text recognition uses the OCR engines built into Windows and macOS.
+
+## License
+
+[MIT](LICENSE) © 2026 Zerovora Studio

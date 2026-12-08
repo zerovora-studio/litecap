@@ -2,10 +2,22 @@
 
 All notable changes to LiteCap are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] — 2026-12-08
+
+### Added
+- **PNG output**: Settings → Output → Format: JPG or PNG. PNG is lossless and has no size limit; the size limit applies to JPG only
+- **Offline translation (Chinese ↔ English)** in the text-recognition window: direction detected automatically, wrapped lines joined into sentences first, result copied automatically, "Show original" switches back, edits in either view are kept
+  - Windows: OPUS-MT models on ONNX Runtime, run on the PC. A one-time translation pack (about 170 MB) is downloaded on first use after confirmation; if the download is blocked, the zip can be downloaded in a browser and chosen manually. `LiteCap.exe` stays a single small file
+  - macOS 15+: Apple's built-in Translation framework (the system asks once to download the languages). Hidden on macOS 13–14
+
+- **About page links**: GitHub, Send feedback and Check for updates (they open in the browser; LiteCap itself still makes no network request)
+
+- **Magnifier on macOS**: pixel loupe with coordinates and colour while selecting, as on Windows
 
 ### Changed
-- LiteCap is now published by Zerovora Studio: copyright and company in the app metadata and the About page, repository moved to github.com/zerovora-studio/litecap
+- **Windows: Recognize text now defaults to Ctrl+3**, matching ⌘3 on macOS (a hotkey you already set is kept)
+- Tray / menu-bar header and the preview card show "PNG" when PNG output is selected
+- LiteCap is now published by Zerovora Studio: company and copyright in the app metadata and the About page; the repository moved to github.com/zerovora-studio/litecap
 - macOS bundle ID is now `com.zerovora.litecap`. Settings from the old ID are copied over on first launch; macOS asks for Screen Recording permission again once
 
 ## [1.0.0] — 2026-10-30
@@ -15,7 +27,7 @@ First public release, for Windows and macOS.
 ### Capture
 - Region capture (drag an area, or click to pick the window under the cursor) and full-screen capture across all monitors
 - Default hotkeys — Windows: Ctrl+1 region, Ctrl+2 full screen; macOS: ⌘1 region, ⌘2 full screen, ⌘3 recognize text. All customizable, with conflict checking
-- Region editing: move/resize handles, arrow-key nudging, magnifier with coordinates and pixel colour (Windows)
+- Region editing: move/resize handles, arrow-key nudging, magnifier with coordinates and pixel colour (Windows; macOS from 1.1.0)
 - "Region in 3 seconds": a countdown that never takes focus, so right-click menus and hover tips can be captured
 
 ### Annotation
@@ -44,4 +56,5 @@ First public release, for Windows and macOS.
 - macOS: `LiteCap.dmg` with a universal app (Apple silicon + Intel, macOS 13+); ScreenCaptureKit capture on macOS 14+
 - Both builds are produced by GitHub Actions and attached to each release
 
+[1.1.0]: https://github.com/zerovora-studio/litecap/releases/tag/v1.1.0
 [1.0.0]: https://github.com/zerovora-studio/litecap/releases/tag/v1.0.0
