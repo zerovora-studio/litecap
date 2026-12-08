@@ -205,6 +205,17 @@ struct OutputTab: View {
         Form {
             Section {
                 HStack {
+                    RowLabel(icon: "photo", title: L.t("format"), desc: L.t("format_desc"))
+                    Spacer()
+                    Picker("", selection: $s.png) {
+                        Text("JPG").tag(false)
+                        Text("PNG").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(width: 140)
+                }
+                HStack {
                     RowLabel(icon: "doc.zipper", title: L.t("limit"), desc: L.t("limit_desc"))
                     Spacer()
                     Picker("", selection: $s.maxKB) {
@@ -331,12 +342,20 @@ struct AboutTab: View {
             .background(Color(NSColor.controlBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 10))
             HStack {
+                // Project links open in the browser; LiteCap itself makes no network request.
+                Button(L.t("link_github")) { openLink("") }
+                Button(L.t("link_feedback")) { openLink("/issues/new/choose") }
+                Button(L.t("link_updates")) { openLink("/releases/latest") }
                 Spacer()
                 Button(L.t("open_logs")) { Log.openFolder() }
             }
             Spacer()
         }
         .padding(20)
+    }
+
+    private func openLink(_ path: String) {
+        if let url = URL(string: "https://github.com/LorraineWong/LiteCap" + path) { NSWorkspace.shared.open(url) }
     }
 
     private var version: String {
