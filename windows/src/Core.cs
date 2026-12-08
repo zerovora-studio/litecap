@@ -1,4 +1,4 @@
-// LiteCap - tray screenshot tool that always outputs JPG files under a size limit (default 100 KB).
+// LiteCap by Zerovora Studio - tray screenshot tool that always outputs JPG files under a size limit (default 100 KB).
 // Core: entry point, Win32 interop, shared UI helpers, hotkey model, settings, JPEG fitting.
 // Kept C# 5 compatible so it builds with the csc.exe that ships with Windows (.NET Framework 4.x).
 
@@ -19,7 +19,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("LiteCap")]
 [assembly: AssemblyDescription("Screenshot tool that always saves JPG under a size limit")]
 [assembly: AssemblyProduct("LiteCap")]
-[assembly: AssemblyCopyright("LiteCap")]
+[assembly: AssemblyCompany("Zerovora Studio")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 Zerovora Studio. All rights reserved.")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 

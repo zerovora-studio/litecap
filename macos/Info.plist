@@ -7,7 +7,7 @@
     <key>CFBundleDisplayName</key>
     <string>LiteCap</string>
     <key>CFBundleIdentifier</key>
-    <string>app.litecap.mac</string>
+    <string>com.zerovora.litecap</string>
     <key>CFBundleExecutable</key>
     <string>LiteCap</string>
     <key>CFBundlePackageType</key>
@@ -25,7 +25,7 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>LiteCap</string>
+    <string>© 2026 Zerovora Studio. All rights reserved.</string>
     <key>NSScreenCaptureUsageDescription</key>
     <string>LiteCap needs to see the screen to take screenshots.</string>
 </dict>

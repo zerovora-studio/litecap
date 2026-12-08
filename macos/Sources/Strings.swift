@@ -120,6 +120,7 @@ enum L {
         "login_t": ("登录时启动", "Open at login"),
         "login_d": ("建议先把 LiteCap 放进“应用程序”文件夹", "Move LiteCap to Applications first"),
         "about_ver": ("{0}  {1}  ·  截图即 JPG，永远小于上限", "{0}  {1}  ·  JPG screenshots, always under the limit"),
+        "copyright": ("© 2026 Zerovora Studio，保留所有权利。", "© 2026 Zerovora Studio. All rights reserved."),
         "open_logs": ("打开日志文件夹", "Open log folder"),
         "k_rect": ("矩形", "Rectangle"),
         "k_ellipse": ("椭圆", "Ellipse"),

@@ -313,6 +313,7 @@ struct AboutTab: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L.t("app")).font(.system(size: 18, weight: .semibold))
                     Text(L.f("about_ver", L.t("app"), version)).font(.system(size: 12)).foregroundColor(.secondary)
+                    Text(L.t("copyright")).font(.system(size: 11)).foregroundColor(.secondary)
                 }
                 Spacer()
             }

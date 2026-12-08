@@ -4,14 +4,16 @@
 
 <h1 align="center">LiteCap</h1>
 
+<p align="center"><sub>by <a href="https://github.com/zerovora-studio">Zerovora Studio</a></sub></p>
+
 <p align="center">
   Screenshots that are always JPG and always under 100&nbsp;KB, copied to the clipboard as a file.<br>
   Annotation and offline text recognition included. For Windows and macOS.
 </p>
 
 <p align="center">
-  <a href="https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.exe">Download for Windows</a> ·
-  <a href="https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.dmg">Download for macOS</a> ·
+  <a href="https://github.com/zerovora-studio/LiteCap/releases/latest/download/LiteCap.exe">Download for Windows</a> ·
+  <a href="https://github.com/zerovora-studio/LiteCap/releases/latest/download/LiteCap.dmg">Download for macOS</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="README.zh-CN.md">中文说明</a>
 </p>
@@ -46,7 +48,7 @@ JPG that is already below the limit, at the highest quality that fits.
 
 ### Windows 10 / 11
 
-1. Download **[LiteCap.exe](https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.exe)** and double-click it. The icon appears in the system tray.
+1. Download **[LiteCap.exe](https://github.com/zerovora-studio/LiteCap/releases/latest/download/LiteCap.exe)** and double-click it. The icon appears in the system tray.
 2. If Windows shows "Windows protected your PC", click **More info → Run anyway** (the app is not code-signed).
 
 One file, no installer, nothing else to install — it uses the .NET Framework 4.x that ships with Windows.
@@ -54,7 +56,7 @@ Tip: put it in a fixed folder (not Downloads) before turning on "Start with Wind
 
 ### macOS 13 Ventura or later (Apple silicon and Intel)
 
-1. Download **[LiteCap.dmg](https://github.com/LorraineWong/LiteCap/releases/latest/download/LiteCap.dmg)**, open it and drag **LiteCap** into **Applications**.
+1. Download **[LiteCap.dmg](https://github.com/zerovora-studio/LiteCap/releases/latest/download/LiteCap.dmg)**, open it and drag **LiteCap** into **Applications**.
 2. Open LiteCap. The first time, macOS blocks it because it is not notarized:
    **System Settings → Privacy & Security → Open Anyway**, then confirm.
 3. In **System Settings → Privacy & Security → Screen Recording**, turn **LiteCap** on, then quit and reopen LiteCap.
@@ -64,7 +66,7 @@ Tip: put it in a fixed folder (not Downloads) before turning on "Start with Wind
 
 ### Updating
 
-Download the new version from [Releases](https://github.com/LorraineWong/LiteCap/releases) and replace the old file
+Download the new version from [Releases](https://github.com/zerovora-studio/LiteCap/releases) and replace the old file
 (Windows: quit LiteCap from the tray first). Settings are kept.
 
 ## Usage
@@ -135,3 +137,7 @@ docs/images/    Screenshots used in this README
 LiteCap has no network code. Screenshots, recognized text and settings stay on your computer.
 Logs are written only when an error occurs
 (Windows: `%APPDATA%\LiteCap\logs`, macOS: `~/Library/Logs/LiteCap`).
+
+---
+
+© 2026 [Zerovora Studio](https://github.com/zerovora-studio). All rights reserved.

@@ -2,6 +2,12 @@
 
 All notable changes to LiteCap are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- LiteCap is now published by Zerovora Studio: copyright and company in the app metadata and the About page, repository moved to github.com/zerovora-studio/LiteCap
+- macOS bundle ID is now `com.zerovora.litecap`. Settings from the old ID are copied over on first launch; macOS asks for Screen Recording permission again once
+
 ## [1.0.0] — 2026-10-30
 
 First public release, for Windows and macOS.
@@ -38,4 +44,4 @@ First public release, for Windows and macOS.
 - macOS: `LiteCap.dmg` with a universal app (Apple silicon + Intel, macOS 13+); ScreenCaptureKit capture on macOS 14+
 - Both builds are produced by GitHub Actions and attached to each release
 
-[1.0.0]: https://github.com/LorraineWong/LiteCap/releases/tag/v1.0.0
+[1.0.0]: https://github.com/zerovora-studio/LiteCap/releases/tag/v1.0.0

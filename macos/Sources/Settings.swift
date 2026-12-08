@@ -107,6 +107,22 @@ final class AppSettings: ObservableObject {
     @Published var hotkeyWarning: String = ""
     @Published var loginError: String = ""
 
+    /// Bundle ID used before the app moved to Zerovora Studio (com.zerovora.litecap).
+    private static let legacyDomain = "app.litecap.mac"
+
+    /// Copies settings saved under the old bundle ID once, so updating keeps hotkeys, folder and language.
+    private static func migrateLegacyDomain() {
+        let ud = UserDefaults.standard
+        guard let own = Bundle.main.bundleIdentifier, own != legacyDomain,
+              !ud.bool(forKey: "legacyMigrated") else { return }
+        if let old = ud.persistentDomain(forName: legacyDomain) {
+            for (key, value) in old where ud.object(forKey: key) == nil {
+                ud.set(value, forKey: key)
+            }
+        }
+        ud.set(true, forKey: "legacyMigrated")
+    }
+
     static var defaultFolder: String {
         let pics = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Pictures")
@@ -114,6 +130,7 @@ final class AppSettings: ObservableObject {
     }
 
     private init() {
+        AppSettings.migrateLegacyDomain()
         // Read through a local reference: `self` is not usable until every property is set.
         let ud = UserDefaults.standard
         let kb = ud.integer(forKey: "maxKB")

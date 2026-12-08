@@ -2,7 +2,7 @@
 
 import AppKit
 
-let bundleID = Bundle.main.bundleIdentifier ?? "app.litecap.mac"
+let bundleID = Bundle.main.bundleIdentifier ?? "com.zerovora.litecap"
 let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
     .filter { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }
 if !others.isEmpty {
