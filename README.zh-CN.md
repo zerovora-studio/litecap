@@ -1,93 +1,92 @@
-# LiteCap 中文说明
+<p align="center">
+  <img src="docs/images/logo.png" width="96" height="96" alt="LiteCap 图标">
+</p>
 
-出品：[Zerovora Studio](https://github.com/zerovora-studio)
+<h1 align="center">LiteCap</h1>
 
-[English](README.md)
+<p align="center"><sub>出品：<a href="https://github.com/zerovora-studio">Zerovora Studio</a></sub></p>
 
-<a href="https://github.com/zerovora-studio/litecap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/zerovora-studio/litecap?color=2563eb"></a>
-<a href="https://github.com/zerovora-studio/litecap/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/zerovora-studio/litecap/total?color=0891b2"></a>
-<img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%2013%2B-0f766e">
-<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1e3a8a"></a>
+<p align="center">
+  截图默认存成 JPG、永远小于 100&nbsp;KB（也可选无损 PNG），并以文件形式复制到剪贴板。<br>
+  自带标注、离线文字识别和离线翻译。支持 Windows 和 macOS。
+</p>
 
-截图默认存成 JPG、永远小于 100 KB（也可选无损 PNG），并以**文件形式**复制到剪贴板。自带标注、离线文字识别和离线翻译。支持 Windows 和 macOS。
+<p align="center">
+  <a href="https://github.com/zerovora-studio/litecap/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/zerovora-studio/litecap?color=2563eb"></a>
+  <img alt="平台" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%2013%2B-0f766e">
+  <a href="LICENSE"><img alt="许可证：MIT" src="https://img.shields.io/badge/license-MIT-1e3a8a"></a>
+</p>
 
-界面默认英文，可在 **Settings → General → Language** 切换为中文。
+<p align="center">
+  <a href="https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.exe">下载 Windows 版</a> ·
+  <a href="https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.dmg">下载 macOS 版</a> ·
+  <a href="CHANGELOG.md">更新日志</a> ·
+  <a href="README.md">English</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/editor-zh.png" width="720" alt="带标注工具栏的编辑界面">
+</p>
 
 ## 功能
 
-- **圈选 / 全屏**：拖动圈选或单击选窗口；全屏直接保存
-- **永远小于上限**：默认 100 KB（可调），自动调质量，实在不够才缩小尺寸
-- **JPG 或 PNG**：JPG 保证小于上限；PNG 无损、不限大小（设置 → 输出）
-- **以文件复制**：直接粘贴到邮件、聊天、上传框
-- **标注**：矩形、椭圆、箭头、画笔、荧光笔、文字、马赛克
-- **离线识别文字**：用系统自带引擎，截图不离开电脑
-- **离线翻译**：识别出的文字可以中英互译，全程在本机完成
-- **延时 3 秒圈选**：用来截右键菜单、悬停提示
+- **永远小于上限**：每张截图都是小于 100 KB（可调）的 JPG，并取放得下的最高画质；也可选无损 PNG。
+- **以文件复制**：直接粘贴到邮件、聊天、上传框。
+- **圈选或全屏**：拖动圈选、单击选窗口，或整屏截图；支持延时 3 秒。
+- **标注**：矩形、椭圆、箭头、画笔、荧光笔、文字、马赛克；8 种颜色、3 种粗细、可撤销。
+- **离线识别和翻译**：识别截图里的文字并中英互译，全程在本机完成。
+- 中英文界面（默认英文，在 Settings → General → Language 切换）。
 
 ## 安装
 
-**Windows 10 / 11**
-1. 下载 **[LiteCap.exe](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.exe)**，双击运行，图标出现在右下角托盘
-2. 出现 "Windows protected your PC" 时：More info → Run anyway
+**Windows 10 / 11**：下载 [LiteCap.exe](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.exe) 直接运行，图标出现在托盘。
+如果出现 SmartScreen 提示，点 **更多信息 → 仍要运行**（暂未代码签名）。无需安装其他组件。
+开启「开机启动」前，先把 exe 放到固定文件夹。
 
-只有一个文件，不用安装。开启「开机启动」前，先把 exe 放到固定文件夹（不要放在"下载"里）。
+**macOS 13+**（M 系列和 Intel）：打开 [LiteCap.dmg](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.dmg)，把 LiteCap 拖进“应用程序”。
+第一次打开时在 **系统设置 → 隐私与安全性 → 仍要打开** 里允许，再在 **屏幕录制** 里打开 LiteCap，然后重新打开它。
 
-**macOS 13 及以上（M 系列和 Intel 都支持）**
-1. 下载 **[LiteCap.dmg](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.dmg)**，打开后把 LiteCap 拖进「应用程序」
-2. 第一次打开会被拦截：系统设置 → 隐私与安全性 → 仍要打开
-3. 系统设置 → 隐私与安全性 → 屏幕录制：打开 LiteCap，然后退出并重新打开 LiteCap
+更新：到 [Releases](https://github.com/zerovora-studio/litecap/releases) 下载新版替换旧的即可，设置会保留。
 
-> 每次更新版本后，要把屏幕录制里 LiteCap 的开关关掉再打开。截图全黑就是这个原因。
-
-**更新**：到 [Releases](https://github.com/zerovora-studio/litecap/releases) 下载新版，替换旧文件即可，设置会保留。
-
-## 快捷键
+## 使用
 
 | 操作 | Windows | macOS |
 |---|---|---|
-| 圈选截图 | `Ctrl+1` | `⌘1` |
+| 圈选截图（拖动，或单击选窗口） | `Ctrl+1` | `⌘1` |
 | 全屏截图 | `Ctrl+2` | `⌘2` |
-| 识别文字 | `Ctrl+3` / 托盘菜单 / 编辑时按 `O` | `⌘3` / 菜单栏 / 编辑时按 `O` |
+| 识别文字 | `Ctrl+3` | `⌘3` |
+| 延时 3 秒圈选 | 托盘菜单 | 菜单栏 |
 
-编辑工具：`R` 矩形 · `E` 椭圆 · `A` 箭头 · `P` 画笔 · `H` 荧光笔 · `T` 文字 · `M` 马赛克 · `1/2/3` 粗细 · 撤销 `Ctrl/⌘+Z`
-完成：`Enter` / 空格 / `Ctrl/⌘+C` / 双击选区；取消：`Esc`
+**编辑：** `R` 矩形 · `E` 椭圆 · `A` 箭头 · `P` 画笔 · `H` 荧光笔 · `T` 文字 · `M` 马赛克 · `1/2/3` 粗细 · `Ctrl/⌘+Z` 撤销 · `O` 识别文字。
+`Enter` 完成，`Esc` 取消。截图保存在 `图片/LiteCap`；快捷键、大小上限和保存位置在 **设置** 里改。
 
-## Windows 提示"没有可用的识别语言"
+## 常见问题
 
-设置 → 时间和语言 → 语言和区域 → 中文（简体）或 English → ⋯ → 语言选项 → 安装「光学字符识别」。
+**macOS 截图全黑？** 更新版本后，把屏幕录制里 LiteCap 的开关关掉再打开，然后重新打开 LiteCap。
 
-## 离线翻译（中 ↔ 英）
+**Windows 提示“没有可用的识别语言”？** 设置 → 时间和语言 → 语言和区域 → 中文（简体）或 English → ⋯ → 语言选项 → 安装「光学字符识别」。
 
-在识别文字窗口点 **译成英文 / 译成中文**（自动判断方向）。会先把折行合并成句子再翻译，结果自动复制；点 **显示原文** 切回。
+**翻译怎么用？** 在识别文字窗口点 **翻译**。Windows 会先询问，再下载一次翻译包（约 170 MB）；公司网络拦截时，可用浏览器从
+[translate-pack-1](https://github.com/zerovora-studio/litecap/releases/tag/translate-pack-1) 下载 `LiteCap-Translate-1.zip`，在提示时选择它。
+macOS 15+ 用系统自带的「翻译」；macOS 13–14 不显示翻译按钮。看懂意思没问题，不适合直接对外发布。
 
-- **Windows**：用 OPUS-MT 模型在本机运行。第一次使用时会询问是否下载翻译包（约 170 MB，只需一次），存在 `%LOCALAPPDATA%\LiteCap\translate`。公司网络拦截下载时，可以用浏览器从 [translate-pack-1](https://github.com/zerovora-studio/litecap/releases/tag/translate-pack-1) 下载 `LiteCap-Translate-1.zip`，再在 LiteCap 提示时选择这个文件。
-- **macOS 15 及以上**：用系统自带的「翻译」，第一次使用时系统会提示下载语言。macOS 13–14 不显示翻译按钮。
+## 隐私
 
-翻译质量：看懂意思没问题，专业术语可能生硬，不适合直接对外发布。
+截图、识别出的文字、翻译和设置都只留在本机。唯一的联网是 Windows 上经你同意后下载一次翻译包。只在出错时写日志
+（`%APPDATA%\LiteCap\logs` 或 `~/Library/Logs/LiteCap`）。
 
-## 从源码构建
+## 开发与反馈
 
-- **Windows**：双击 `windows/build.bat`（用 Windows 自带的 C# 编译器，不需要 Visual Studio）
-- **macOS**：先运行一次 `xcode-select --install`，再 `cd macos && ./build.sh`
+用 `windows/build.bat` 或 `cd macos && ./build.sh` 构建，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+[提交 Bug](https://github.com/zerovora-studio/litecap/issues/new?template=bug_report.yml) ·
+[提建议](https://github.com/zerovora-studio/litecap/issues/new?template=feature_request.yml) ·
+[Discussions](https://github.com/zerovora-studio/litecap/discussions)，中英文都可以。
 
-项目结构和发版流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-## 反馈与参与开发
-
-LiteCap 是一个免费的个人业余项目，自己每天在用，分享出来希望对别人也有帮助。没有付费版，不收集任何数据。欢迎任何形式的反馈：
-
-- **遇到问题**：[提交 Bug](https://github.com/zerovora-studio/litecap/issues/new?template=bug_report.yml)
-- **想要新功能**：[提建议](https://github.com/zerovora-studio/litecap/issues/new?template=feature_request.yml)
-- **使用心得、提问、随便聊聊**：[Discussions](https://github.com/zerovora-studio/litecap/discussions)
-- **想一起开发**：先看 [CONTRIBUTING.md](CONTRIBUTING.md)。翻译、在不同系统版本上测试、小修复都非常欢迎
-
-中文或英文都可以。觉得好用的话，点个 ⭐ 能帮更多人找到它。
-
-## 致谢
-
-- Windows 离线翻译使用 Helsinki-NLP 的 [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) 模型（CC BY 4.0）、[Xenova](https://huggingface.co/Xenova) 的 int8 ONNX 转换版，以及 [ONNX Runtime](https://github.com/microsoft/onnxruntime)（MIT）。这些需单独下载，不打包在程序里
-- 文字识别使用 Windows 和 macOS 系统自带的 OCR 引擎
+Windows 离线翻译使用 [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) 模型（CC BY 4.0）、[Xenova](https://huggingface.co/Xenova) 的 ONNX 转换版和
+[ONNX Runtime](https://github.com/microsoft/onnxruntime)（MIT），需单独下载。
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 Zerovora Studio
+[MIT 许可证](LICENSE)。
+
+© 2026 [Zerovora Studio](https://github.com/zerovora-studio)
