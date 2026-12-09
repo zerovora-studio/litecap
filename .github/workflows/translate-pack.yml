@@ -1,6 +1,8 @@
 # Builds the offline translation pack that LiteCap for Windows downloads on first use:
 #   LiteCap-Translate-1.zip
 #     ort/win-x64/onnxruntime.dll, ort/win-arm64/onnxruntime.dll   ONNX Runtime (CPU) from NuGet
+#     ort/win-*/vcruntime140*.dll, msvcp140*.dll   Visual C++ runtime that onnxruntime.dll needs,
+#                      placed next to it (app-local) so no Visual C++ Redistributable install is needed
 #     zh-en/, en-zh/   encoder.onnx + decoder.onnx (int8 Opus-MT, converted by Xenova),
 #                      source.spm, vocab.json, config.json (Helsinki-NLP)
 # then translates sample sentences with LiteCap.exe on a real Windows machine.
@@ -35,8 +37,37 @@ env:
   ORT_VERSION: 1.20.1
 
 jobs:
+  vc-runtime:
+    name: Collect Visual C++ runtime
+    runs-on: windows-latest
+    steps:
+      - name: Copy the redistributable CRT DLLs from Visual Studio
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $redist = Get-ChildItem "$vs\VC\Redist\MSVC" -Directory | Where-Object { $_.Name -match '^\d+(\.\d+)+$' } |
+            Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          Write-Host "Visual C++ runtime $($redist.Name)"
+          $need = @{ 'x64' = @('vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'msvcp140_1.dll');
+                     'arm64' = @('vcruntime140.dll', 'msvcp140.dll', 'msvcp140_1.dll') }
+          foreach ($arch in $need.Keys) {
+            $crt = Get-ChildItem "$($redist.FullName)\$arch" -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+            if (-not $crt) { throw "No $arch CRT in $($redist.FullName)" }
+            $out = New-Item -ItemType Directory -Force "vcrt\win-$arch"
+            foreach ($dll in $need[$arch]) { Copy-Item (Join-Path $crt.FullName $dll) $out }
+          }
+          $redist.Name | Out-File -Encoding ascii vcrt\VERSION
+          Get-ChildItem -Recurse vcrt | Format-Table FullName, Length
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vc-runtime
+          path: vcrt
+          if-no-files-found: error
+
   build:
     name: Build pack
+    needs: vc-runtime
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -67,6 +98,17 @@ jobs:
           mkdir -p "$PACK/ort/win-x64" "$PACK/ort/win-arm64"
           cp ortpkg/runtimes/win-x64/native/onnxruntime.dll "$PACK/ort/win-x64/"
           cp ortpkg/runtimes/win-arm64/native/onnxruntime.dll "$PACK/ort/win-arm64/"
+      - uses: actions/download-artifact@v6
+        with:
+          name: vc-runtime
+          path: vcrt
+      - name: Add the Visual C++ runtime next to onnxruntime.dll
+        run: |
+          set -euo pipefail
+          cp vcrt/win-x64/*.dll "$PACK/ort/win-x64/"
+          cp vcrt/win-arm64/*.dll "$PACK/ort/win-arm64/"
+          echo "VC_VERSION=$(tr -d '\r\n' < vcrt/VERSION)" >> "$GITHUB_ENV"
+          ls -la "$PACK"/ort/*
       - name: Notices and zip
         run: |
           set -euo pipefail
@@ -78,6 +120,8 @@ jobs:
             https://huggingface.co/Helsinki-NLP/opus-mt-en-zh
           ONNX conversion (int8): Xenova, https://huggingface.co/Xenova
           ONNX Runtime $ORT_VERSION: Microsoft, MIT License, https://github.com/microsoft/onnxruntime
+          Visual C++ runtime $VC_VERSION (vcruntime140*.dll, msvcp140*.dll): Microsoft, redistributed
+            app-local under the Visual Studio redistributable code terms
 
           Unzip is done by LiteCap into %LOCALAPPDATA%\LiteCap\translate. Everything runs offline.
           EOF
@@ -118,6 +162,13 @@ jobs:
           $toZh = ($lines | Where-Object { $_ -like "en-zh*" }) -join "`n"
           if ($toEn -notmatch '(?i)park') { Write-Error "zh-en output looks wrong"; exit 1 }
           if ($toZh -notmatch '[一-鿿]{4,}') { Write-Error "en-zh output looks wrong"; exit 1 }
+          # The runner has the Visual C++ Redistributable installed; make sure the pack's own copy is used,
+          # so translation also works on PCs that don't have it.
+          $runtime = $text -split "`n" | Where-Object { $_ -like "runtime*" }
+          if (-not $runtime) { Write-Error "No runtime lines in the self-test output"; exit 1 }
+          foreach ($line in $runtime) {
+            if ($line -notmatch 'LiteCap-selftest') { Write-Error "Visual C++ runtime not loaded from the pack: $line"; exit 1 }
+          }
           "Self-test passed" | Write-Host
 
   publish:
