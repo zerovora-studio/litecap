@@ -21,8 +21,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("LiteCap")]
 [assembly: AssemblyCompany("Zerovora Studio")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Zerovora Studio. MIT License.")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace LiteCap
 {
@@ -236,7 +236,7 @@ namespace LiteCap
         public static readonly Color BlueSoft = Color.FromArgb(235, 242, 255);
         public static readonly Color IconInk = Color.FromArgb(71, 85, 105);
         public static readonly Color Danger = Color.FromArgb(220, 38, 38);
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
         public const string RepoUrl = "https://github.com/zerovora-studio/litecap";
         public const string Publisher = "Zerovora Studio";
         public const string PublisherUrl = "https://github.com/zerovora-studio";
