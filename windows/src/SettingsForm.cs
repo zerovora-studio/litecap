@@ -472,7 +472,7 @@ namespace LiteCap
                 pb.Bounds = new Rectangle(0, Ui.Px(28), ls, ls);
                 page.Controls.Add(pb);
             }
-            Label name = MakeLabel("LiteCap", fPageTitle, Ui.Ink, Ui.Page);
+            Label name = MakeLabel(L.T("app"), fPageTitle, Ui.Ink, Ui.Page);
             name.Location = new Point(ls + Ui.Px(14), Ui.Px(32));
             page.Controls.Add(name);
             Label by = MakeLabel(L.F("about_by", Ui.Version, Ui.Publisher), fPageSub, Ui.InkSoft, Ui.Page);
@@ -514,9 +514,10 @@ namespace LiteCap
             RowText(card, title, null, y, rowH, Ui.Px(20));
             List<LinkLabel> links = new List<LinkLabel>();
             int right = contentW - Ui.Px(20);
-            for (int i = 0; i < texts.Length; i++)
+            // Laid out from the right, so the last text is placed first and they read in order.
+            for (int i = texts.Length - 1; i >= 0; i--)
             {
-                if (i > 0)
+                if (i < texts.Length - 1)
                 {
                     Label dot = MakeLabel("·", fBody, Ui.InkSoft, Ui.Surface);
                     right -= dot.PreferredWidth;
@@ -533,13 +534,13 @@ namespace LiteCap
                 l.ActiveLinkColor = Ui.BlueHover;
                 l.LinkBehavior = LinkBehavior.HoverUnderline;
                 l.UseMnemonic = false;
-                int w = i == 0 && texts.Length == 1 ? Ui.Px(300) : TextRenderer.MeasureText(texts[i], fBody).Width + Ui.Px(4);
+                int w = texts.Length == 1 ? Ui.Px(300) : TextRenderer.MeasureText(texts[i], fBody).Width + Ui.Px(4);
                 l.Bounds = new Rectangle(right - w, y + (rowH - Ui.Px(24)) / 2, w, Ui.Px(24));
                 right -= w;
                 Action a = actions[i];
                 l.LinkClicked += delegate { a(); };
                 card.Controls.Add(l);
-                links.Add(l);
+                links.Insert(0, l);
             }
             return links;
         }

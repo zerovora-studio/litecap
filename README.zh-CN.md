@@ -2,7 +2,7 @@
   <img src="docs/images/logo.png" width="96" height="96" alt="LiteCap 图标">
 </p>
 
-<h1 align="center">LiteCap</h1>
+<h1 align="center">轻截 LiteCap</h1>
 
 <p align="center"><sub>出品：<a href="https://github.com/zerovora-studio">Zerovora Studio</a></sub></p>
 
