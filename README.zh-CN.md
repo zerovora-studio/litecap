@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor-zh.png" width="720" alt="带标注工具栏的编辑界面">
+  <img src="docs/images/hero-zh.png" width="800" alt="轻截正在截取区域，带标注工具栏，以及提示：已复制 · 86.4 KB">
 </p>
 
 ## 功能
