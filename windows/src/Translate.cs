@@ -1,6 +1,8 @@
 // Offline translation for Windows: Opus-MT (MarianMT) models run on ONNX Runtime, entirely on this PC.
 // onnxruntime.dll comes with the translation pack and is driven through its C API at run time,
 // so LiteCap.exe still builds with the plain .NET Framework compiler and stays a single file.
+// The pack also carries the Visual C++ runtime DLLs onnxruntime.dll needs, next to it (app-local),
+// so PCs without the Visual C++ Redistributable need no separate install.
 // Pure logic only (no UI), so it can also be tested outside Windows.
 
 using System;
@@ -26,6 +28,10 @@ namespace LiteCap
         static extern IntPtr LoadLibraryExW(string path, IntPtr reserved, uint flags);
         [DllImport("kernel32", CharSet = CharSet.Ansi, BestFitMapping = false)]
         static extern IntPtr GetProcAddress(IntPtr module, string name);
+        [DllImport("kernel32", CharSet = CharSet.Unicode)]
+        static extern IntPtr GetModuleHandleW(string name);
+        [DllImport("kernel32", CharSet = CharSet.Unicode)]
+        static extern uint GetModuleFileNameW(IntPtr module, StringBuilder path, uint size);
         [DllImport("libdl.so.2", EntryPoint = "dlopen")]
         static extern IntPtr DlOpen(string path, int flags);
         [DllImport("libdl.so.2", EntryPoint = "dlsym")]
@@ -37,7 +43,12 @@ namespace LiteCap
             if (IsWindows)
             {
                 h = LoadLibraryExW(path, IntPtr.Zero, 0x8);   // LOAD_WITH_ALTERED_SEARCH_PATH: dependencies next to the dll
-                if (h == IntPtr.Zero) throw new TranslateException("Cannot load " + Path.GetFileName(path) + " (error " + Marshal.GetLastWin32Error() + ")");
+                if (h == IntPtr.Zero)
+                {
+                    int err = Marshal.GetLastWin32Error();
+                    string hint = err == 126 ? "; a file it depends on is missing, reinstall the translation pack" : "";
+                    throw new TranslateException("Cannot load " + Path.GetFileName(path) + " (error " + err + hint + ")");
+                }
             }
             else
             {
@@ -45,6 +56,16 @@ namespace LiteCap
                 if (h == IntPtr.Zero) throw new TranslateException("Cannot load " + path);
             }
             return h;
+        }
+
+        // Full path of a DLL already loaded in this process, or null (Windows only; used by the self-test).
+        public static string LoadedPath(string name)
+        {
+            if (!IsWindows) return null;
+            IntPtr h = GetModuleHandleW(name);
+            if (h == IntPtr.Zero) return null;
+            StringBuilder sb = new StringBuilder(1024);
+            return GetModuleFileNameW(h, sb, (uint)sb.Capacity) > 0 ? sb.ToString() : null;
         }
 
         public static IntPtr Symbol(IntPtr module, string name)
@@ -867,7 +888,7 @@ namespace LiteCap
             {
                 try
                 {
-                    if (!File.Exists(OrtPath)) return false;
+                    if (!File.Exists(OrtPath) || !RuntimeAvailable) return false;
                     foreach (string dir in new string[] { "zh-en", "en-zh" })
                         foreach (string f in ModelFiles)
                             if (!File.Exists(Path.Combine(Root, dir, f))) return false;
@@ -882,8 +903,43 @@ namespace LiteCap
             get
             {
                 if (!NativeLib.IsWindows) return Path.Combine(Root, "ort", "libonnxruntime.so");
+                return Path.Combine(Root, "ort", IsArm64 ? "win-arm64" : "win-x64", "onnxruntime.dll");
+            }
+        }
+
+        // Visual C++ runtime DLLs that onnxruntime.dll imports (the Universal CRT is part of Windows 10/11).
+        public static string[] RuntimeDlls
+        {
+            get
+            {
+                return IsArm64
+                    ? new string[] { "vcruntime140.dll", "msvcp140.dll", "msvcp140_1.dll" }
+                    : new string[] { "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll", "msvcp140_1.dll" };
+            }
+        }
+
+        // True when every runtime DLL is either in the pack (next to onnxruntime.dll) or installed in Windows.
+        // Packs downloaded before the runtime was bundled fail this check on PCs without the Visual C++
+        // Redistributable, so LiteCap offers to download the pack again instead of failing to load it.
+        static bool RuntimeAvailable
+        {
+            get
+            {
+                if (!NativeLib.IsWindows) return true;
+                string ortDir = Path.GetDirectoryName(OrtPath);
+                string system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+                foreach (string dll in RuntimeDlls)
+                    if (!File.Exists(Path.Combine(ortDir, dll)) && !File.Exists(Path.Combine(system, dll))) return false;
+                return true;
+            }
+        }
+
+        static bool IsArm64
+        {
+            get
+            {
                 string arch = (Environment.GetEnvironmentVariable("PROCESSOR_ARCHITEW6432") ?? Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE") ?? "").ToUpperInvariant();
-                return Path.Combine(Root, "ort", arch == "ARM64" ? "win-arm64" : "win-x64", "onnxruntime.dll");
+                return arch == "ARM64";
             }
         }
 
@@ -1071,6 +1127,9 @@ namespace LiteCap
                     log.AppendLine(dir + "\t" + sw.ElapsedMilliseconds + "ms\t" + s + "\t=>\t" + t);
                     if (t.Trim().Length == 0) code = 2;
                 }
+                // Where the Visual C++ runtime was loaded from (CI checks it is the copy in the pack).
+                foreach (string dll in OfflineTranslator.RuntimeDlls)
+                    log.AppendLine("runtime\t" + dll + "\t" + (NativeLib.LoadedPath(dll) ?? "(not loaded)"));
                 OfflineTranslator.Unload();
             }
             catch (Exception ex)

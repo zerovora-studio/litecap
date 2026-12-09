@@ -2,6 +2,11 @@
 
 All notable changes to LiteCap are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **Windows: translation works on PCs without the Visual C++ Redistributable.** The translation pack now carries the Visual C++ runtime next to ONNX Runtime, so nothing else needs to be installed. If a pack downloaded earlier can't run on this PC, LiteCap offers to download it again
+
 ## [1.1.0] — 2026-12-08
 
 ### Added
