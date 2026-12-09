@@ -1,4 +1,5 @@
-"""Draws docs/images/hero-en.png and hero-zh.png, the pictures at the top of the READMEs.
+"""Draws docs/images/hero-en.png and hero-zh.png, the pictures at the top of the READMEs,
+and social-preview.png (1280 x 640), the repository's GitHub social preview.
 
 A display in the middle of a capture: the selected area with its annotations, the
 size label and the real annotation toolbar, over a dimmed desktop. Beside it, the
@@ -255,7 +256,7 @@ def meter(canvas, d, x, y, t, lang):
     d.line([(x + w, by - 4), (x + w, by + 14)], fill=(255, 255, 255, 160), width=2)
 
 
-def render(lang, with_toast=True, out=None):
+def render(lang, with_toast=True, out=None, social=False):
     t = TEXT[lang]
     canvas = gradient((W, H), [(0, (12, 20, 40)), (0.55, (16, 34, 72)), (1, (24, 58, 120))], horizontal=True)
     glow(canvas, (860, 20, 1640, 800), (59, 130, 246, 80), 170)
@@ -267,6 +268,8 @@ def render(lang, with_toast=True, out=None):
 
     d = ImageDraw.Draw(canvas)
     x = 84
+    if social:
+        return social_text(canvas, d, x, t, lang, out)
     logo = Image.open(LOGO).convert("RGBA").resize((88, 88), Image.LANCZOS)
     canvas.alpha_composite(logo, (x, 150))
     if t["name2"]:
@@ -291,6 +294,23 @@ def render(lang, with_toast=True, out=None):
     print("Wrote", out)
 
 
+def social_text(canvas, d, x, t, lang, out):
+    """The GitHub social preview: fewer, larger words, so it reads as a small thumbnail."""
+    logo = Image.open(LOGO).convert("RGBA").resize((104, 104), Image.LANCZOS)
+    canvas.alpha_composite(logo, (x, 150))
+    d.text((x + 126, 202), t["name"], font=font("Bold", 84), fill=(255, 255, 255), anchor="lm")
+    hf = font("SemiBold", 50, lang)
+    d.text((x, 310), t["line1"], font=hf, fill=(255, 255, 255))
+    d.text((x, 372), t["line2"], font=hf, fill=(125, 182, 255))
+    meter(canvas, d, x, 500, t, lang)
+    d = ImageDraw.Draw(canvas)
+    d.text((x, 600), "Windows · macOS · Free & open source", font=font("Medium", 26), fill=(150, 170, 200))
+    out = out or os.path.join(IMAGES, "social-preview.png")
+    canvas.convert("RGB").resize((1280, 640), Image.LANCZOS).save(out, optimize=True)
+    print("Wrote", out)
+
+
 if __name__ == "__main__":
     for lang in ("en", "zh"):
         render(lang)
+    render("en", social=True)
