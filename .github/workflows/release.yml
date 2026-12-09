@@ -56,7 +56,7 @@ jobs:
         working-directory: windows/src
         run: |
           set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
-          "%CSC%" /nologo /codepage:65001 /target:winexe /optimize+ /win32icon:app.ico /resource:app.ico,app.ico /resource:logo.png,logo.png /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /out:..\..\LiteCap.exe *.cs
+          "%CSC%" /nologo /codepage:65001 /target:winexe /optimize+ /win32icon:app.ico /resource:app.ico,app.ico /resource:logo.png,logo.png /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Web.Extensions.dll /out:..\..\LiteCap.exe *.cs
       - name: Offline translation self-test (when the pack is published)
         shell: pwsh
         env:
@@ -67,6 +67,16 @@ jobs:
           $p = Start-Process -FilePath .\LiteCap.exe -ArgumentList '--translate-selftest', "`"$pwd\LiteCap-Translate-1.zip`"", "`"$pwd\selftest.txt`"" -Wait -PassThru
           Get-Content selftest.txt -Encoding UTF8
           if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Render screenshots (settings pages and update window)
+        continue-on-error: true
+        timeout-minutes: 3
+        shell: pwsh
+        run: Start-Process -FilePath .\LiteCap.exe -ArgumentList '--render-previews', "$PWD\screenshots" -Wait
+      - uses: actions/upload-artifact@v6
+        with:
+          name: screenshots-windows
+          path: screenshots/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v6
         with:
           name: windows
@@ -118,6 +128,16 @@ jobs:
             ln -s /Applications dmg/Applications
             hdiutil create -volname LiteCap -srcfolder dmg -ov -format UDZO ../LiteCap.dmg
           fi
+      - name: Render screenshots (About, editor keys, update window)
+        continue-on-error: true
+        timeout-minutes: 3
+        working-directory: macos
+        run: dist/LiteCap.app/Contents/MacOS/LiteCap --render-previews "$PWD/../screenshots"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: screenshots-macos
+          path: screenshots/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v6
         with:
           name: macos

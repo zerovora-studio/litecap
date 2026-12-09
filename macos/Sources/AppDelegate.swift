@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var session: CaptureSession?
     private var ocrWindow: OcrWindowController?
     private var busy = false
+    private var updateWindow: UpdateWindowController?
     private var bag = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -43,6 +44,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.$png.dropFirst().sink { [weak self] _ in DispatchQueue.main.async { self?.rebuildMenu() } }.store(in: &bag)
 
         _ = ensurePermission(prompt: true)
+
+        let updater = Updater.shared
+        updater.automatic = { AppSettings.shared.autoUpdate }
+        NotificationCenter.default.addObserver(forName: Updater.changed, object: nil, queue: .main) { [weak self] _ in
+            self?.rebuildMenu()
+        }
+        NotificationCenter.default.addObserver(forName: Updater.found, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self, self.session == nil else { return }
+            self.showUpdate(activate: false)
+        }
+        updater.start()
+    }
+
+    // MARK: updates
+
+    @objc func showUpdateWindow() { showUpdate(activate: true) }
+
+    private func showUpdate(activate: Bool) {
+        guard Updater.shared.latest != nil else { return }
+        if let w = updateWindow { w.show(activate: activate); return }
+        let w = UpdateWindowController()
+        w.onClose = { [weak self] in DispatchQueue.main.async { self?.updateWindow = nil } }
+        updateWindow = w
+        w.show(activate: activate)
     }
 
     static func menuBarIcon() -> NSImage? {
@@ -75,6 +100,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         header.isEnabled = false
         m.addItem(header)
         m.addItem(.separator())
+        // "Update to LiteCap x.y.z…" while a newer version is available.
+        if let version = Updater.shared.latest?.version {
+            addItem(m, L.f("menu_update", version), "arrow.down.circle", #selector(showUpdateWindow), nil)
+            m.addItem(.separator())
+        }
         addItem(m, L.t("region"), "viewfinder", #selector(menuRegion), settings.hkRegion)
         addItem(m, L.t("full"), "display", #selector(menuFull), settings.hkFull)
         addItem(m, L.t("ocr"), "text.viewfinder", #selector(menuOcr), settings.hkOcr)

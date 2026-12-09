@@ -310,24 +310,15 @@ struct GeneralTab: View {
     }
 }
 
-struct AboutTab: View {
-    @ObservedObject var s = AppSettings.shared
-
+/// Editor shortcuts at a glance.
+struct KeysTab: View {
     private let keys: [(String, String)] = [
         ("R", "k_rect"), ("E", "k_ellipse"), ("A", "k_arrow"), ("P", "k_pen"), ("H", "k_marker"), ("T", "k_text"),
         ("M", "k_mosaic"), ("1 2 3", "k_size"), ("⌘Z", "k_undo"), ("O", "k_ocr"), ("↩", "k_done"), ("⎋", "k_cancel")]
 
     var body: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 14) {
-                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(L.t("app")).font(.system(size: 18, weight: .semibold))
-                    Text(L.f("about_ver", L.t("app"), version)).font(.system(size: 12)).foregroundColor(.secondary)
-                    Text(L.t("copyright")).font(.system(size: 11)).foregroundColor(.secondary)
-                }
-                Spacer()
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L.t("keys_sub")).font(.system(size: 12)).foregroundColor(.secondary)
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
                 ForEach(0..<6, id: \.self) { r in
                     GridRow {
@@ -342,25 +333,9 @@ struct AboutTab: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(NSColor.controlBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 10))
-            HStack {
-                // Project links open in the browser; LiteCap itself makes no network request.
-                Button(L.t("link_github")) { openLink("") }
-                Button(L.t("link_feedback")) { openLink("/issues/new/choose") }
-                Button(L.t("link_updates")) { openLink("/releases/latest") }
-                Spacer()
-                Button(L.t("open_logs")) { Log.openFolder() }
-            }
             Spacer()
         }
         .padding(20)
-    }
-
-    private func openLink(_ path: String) {
-        if let url = URL(string: "https://github.com/zerovora-studio/litecap" + path) { NSWorkspace.shared.open(url) }
-    }
-
-    private var version: String {
-        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
     }
 
     private func keycap(_ k: String) -> some View {
@@ -374,6 +349,97 @@ struct AboutTab: View {
     }
 }
 
+/// About: the same layout as every Zerovora Studio app (see the Blinds About page).
+/// Header (logo, name, version · by), one-line summary, an info card, copyright.
+struct AboutTab: View {
+    @ObservedObject var s = AppSettings.shared
+    @ObservedObject var updates = UpdaterModel.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 16) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("LiteCap").font(.system(size: 22, weight: .semibold))
+                    Text(L.f("about_by", AppInfo.version, AppInfo.publisher)).font(.system(size: 12)).foregroundColor(.secondary)
+                }
+                Spacer()
+            }
+            Text(L.t("about_body")).font(.system(size: 13)).fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 0) {
+                row(L.t("made_by")) { link(AppInfo.publisher) { NSWorkspace.shared.open(AppInfo.publisherURL) } }
+                Divider().padding(.horizontal, 16)
+                row(L.t("updates")) {
+                    link(updateText) {
+                        if Updater.shared.latest != nil {
+                            (NSApp.delegate as? AppDelegate)?.showUpdateWindow()
+                        } else {
+                            Updater.shared.check(manual: true)
+                        }
+                    }
+                    .disabled(Updater.shared.isBusy)
+                }
+                Divider().padding(.horizontal, 16)
+                row(L.t("auto_update")) {
+                    Toggle("", isOn: $s.autoUpdate).toggleStyle(.switch).labelsHidden().controlSize(.small)
+                        .help(L.t("auto_update_desc"))
+                }
+                Divider().padding(.horizontal, 16)
+                row(L.t("privacy")) { link(L.t("privacy_value")) { open("#privacy") } }
+                Divider().padding(.horizontal, 16)
+                row(L.t("license")) { link(L.t("license_value")) { open("/blob/main/LICENSE") } }
+                Divider().padding(.horizontal, 16)
+                row(L.t("help")) {
+                    HStack(spacing: 6) {
+                        link(L.t("link_feedback")) { open("/issues/new/choose") }
+                        Text("·").foregroundColor(.secondary)
+                        link(L.t("open_logs")) { Log.openFolder() }
+                    }
+                }
+            }
+            .background(Color(NSColor.controlBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(NSColor.separatorColor)))
+            Text(L.t("copyright")).font(.system(size: 11)).foregroundColor(.secondary).padding(.leading, 2)
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+    }
+
+    /// The Updates row says what the last check found.
+    private var updateText: String {
+        _ = updates.tick
+        let u = Updater.shared
+        switch u.state {
+        case .checking: return L.t("update_checking")
+        case .downloading, .installing: return L.t("update_installing")
+        case .upToDate: return L.t("update_current")
+        case .failed: return L.t("update_check_failed")
+        default:
+            if let r = u.latest { return L.f("update_available", r.version) }
+            return L.t("check_updates")
+        }
+    }
+
+    private func row<V: View>(_ title: String, @ViewBuilder value: () -> V) -> some View {
+        HStack {
+            Text(title).font(.system(size: 13, weight: .semibold))
+            Spacer()
+            value()
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 36)
+    }
+
+    private func link(_ text: String, action: @escaping () -> Void) -> some View {
+        Button(text, action: action).buttonStyle(.link).font(.system(size: 13))
+    }
+
+    private func open(_ path: String) {
+        if let url = URL(string: AppInfo.repoURL + path) { NSWorkspace.shared.open(url) }
+    }
+}
+
 struct SettingsView: View {
     @ObservedObject var s = AppSettings.shared
 
@@ -382,9 +448,10 @@ struct SettingsView: View {
             HotkeysTab().tabItem { Label(L.t("nav_hotkeys"), systemImage: "keyboard") }
             OutputTab().tabItem { Label(L.t("nav_output"), systemImage: "folder") }
             GeneralTab().tabItem { Label(L.t("nav_general"), systemImage: "slider.horizontal.3") }
+            KeysTab().tabItem { Label(L.t("nav_keys"), systemImage: "command") }
             AboutTab().tabItem { Label(L.t("nav_about"), systemImage: "info.circle") }
         }
-        .frame(width: 600, height: 440)
+        .frame(width: 600, height: 500)
         .id(s.lang)    // rebuild every tab when the language changes
     }
 }
@@ -399,7 +466,7 @@ final class SettingsWindowController {
             w.makeKeyAndOrderFront(nil)
             return
         }
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 440),
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 500),
                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.title = L.t("set_title")
         w.isReleasedWhenClosed = false

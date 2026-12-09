@@ -18,13 +18,14 @@ namespace LiteCap
         {
             public Hotkey Region, Full, Ocr;
             public string Kb, Folder, Lang;
-            public bool Edit, Preview, Auto, Png;
+            public bool Edit, Preview, Auto, Png, AutoUpdate;
             public int Page;
         }
 
         KeyBox kbRegion, kbFull, kbOcr;
         FieldBox fbKB, fbFolder;
-        Toggle tgEdit, tgPreview, tgAuto;
+        Toggle tgEdit, tgPreview, tgAuto, tgUpdate;
+        LinkLabel updateLink;
         Label lblError;
         List<FlatButton> chips, langButtons, formatButtons;
         List<NavItem> nav;
@@ -34,6 +35,7 @@ namespace LiteCap
         readonly Draft draft = new Draft();
         readonly Func<Hotkey[], List<int>> tester;
         readonly Action<bool> suspendHotkeys;
+        readonly Action showUpdate;
         readonly Settings original;
         readonly Bitmap logo;
         readonly Font fName, fVer, fPageTitle, fPageSub, fBody, fSmall, fKey, fNav, fBtn;
@@ -42,10 +44,11 @@ namespace LiteCap
         public Settings Result;
         public bool Autostart;
 
-        public SettingsForm(Settings s, bool autostart, Icon icon, Func<Hotkey[], List<int>> tester, Action<bool> suspendHotkeys)
+        public SettingsForm(Settings s, bool autostart, Icon icon, Func<Hotkey[], List<int>> tester, Action<bool> suspendHotkeys, Action showUpdate)
         {
             this.tester = tester;
             this.suspendHotkeys = suspendHotkeys;
+            this.showUpdate = showUpdate;
             this.original = s;
 
             Icon = icon;
@@ -71,7 +74,7 @@ namespace LiteCap
             try { logo = Ui.Logo(Ui.Px(40)); } catch { logo = null; }
 
             W = Ui.Px(780);
-            H = Ui.Px(500);
+            H = Ui.Px(540);
             sideW = Ui.Px(208);
             contentX = sideW + Ui.Px(32);
             contentW = W - contentX - Ui.Px(32);
@@ -88,6 +91,8 @@ namespace LiteCap
             draft.Edit = s.AdjustSelection;
             draft.Preview = s.ShowPreview;
             draft.Auto = autostart;
+            draft.AutoUpdate = s.AutoUpdate;
+            Updater.Changed += OnUpdaterChanged;
             Build();
         }
 
@@ -104,6 +109,7 @@ namespace LiteCap
             draft.Edit = tgEdit.Checked;
             draft.Preview = tgPreview.Checked;
             draft.Auto = tgAuto.Checked;
+            draft.AutoUpdate = tgUpdate.Checked;
             for (int i = 0; i < pages.Count; i++) if (pages[i].Visible) draft.Page = i;
         }
 
@@ -124,7 +130,7 @@ namespace LiteCap
             }
             fbKB = new FieldBox(fBody);
             fbFolder = new FieldBox(fSmall);
-            tgEdit = new Toggle(); tgPreview = new Toggle(); tgAuto = new Toggle();
+            tgEdit = new Toggle(); tgPreview = new Toggle(); tgAuto = new Toggle(); tgUpdate = new Toggle();
             chips = new List<FlatButton>();
             langButtons = new List<FlatButton>();
             formatButtons = new List<FlatButton>();
@@ -132,8 +138,8 @@ namespace LiteCap
             pages = new List<Panel>();
 
             // Sidebar
-            string[] navText = { L.T("nav_hotkeys"), L.T("nav_output"), L.T("nav_general"), L.T("nav_about") };
-            string[] navIcon = { "Keyboard", "Folder", "Sliders", "Info" };
+            string[] navText = { L.T("nav_hotkeys"), L.T("nav_output"), L.T("nav_general"), L.T("nav_keys"), L.T("nav_about") };
+            string[] navIcon = { "Keyboard", "Folder", "Sliders", "Shortcuts", "Info" };
             int ny = Ui.Px(96);
             for (int i = 0; i < navText.Length; i++)
             {
@@ -151,6 +157,7 @@ namespace LiteCap
             pages.Add(BuildHotkeyPage());
             pages.Add(BuildOutputPage());
             pages.Add(BuildGeneralPage());
+            pages.Add(BuildKeysPage());
             pages.Add(BuildAboutPage());
             foreach (Panel p in pages) Controls.Add(p);
 
@@ -423,9 +430,9 @@ namespace LiteCap
             return page;
         }
 
-        Panel BuildAboutPage()
+        Panel BuildKeysPage()
         {
-            Panel page = NewPage(L.T("nav_about"), L.T("about_sub"));
+            Panel page = NewPage(L.T("nav_keys"), L.T("keys_sub"));
             string[][] keys = {
                 new string[] { "R", "k_rect" }, new string[] { "E", "k_ellipse" }, new string[] { "A", "k_arrow" },
                 new string[] { "P", "k_pen" }, new string[] { "H", "k_marker" }, new string[] { "T", "k_text" },
@@ -446,36 +453,128 @@ namespace LiteCap
                 card.Controls.Add(keyCap);
                 card.Controls.Add(l);
             }
-            int ny = cardTop + card.Height + Ui.Px(10);
-            Label ver = MakeLabel(L.F("about_ver", L.T("app"), Ui.Version), fSmall, Ui.InkSoft, Ui.Page);
-            ver.Location = new Point(Ui.Px(2), ny + Ui.Px(6));
-            page.Controls.Add(ver);
-            Label copy = MakeLabel(L.T("copyright"), fSmall, Ui.InkSoft, Ui.Page);
-            copy.Location = new Point(Ui.Px(2), ver.Top + ver.PreferredHeight + Ui.Px(4));
-            page.Controls.Add(copy);
-            FlatButton logs = SmallButton(L.T("open_logs"), TextRenderer.MeasureText(L.T("open_logs"), fSmall).Width + Ui.Px(28));
-            logs.BackColor = Ui.Page;
-            logs.Location = new Point(contentW - logs.Width, ny);
-            logs.Click += delegate { Crash.OpenLogFolder(); };
-            page.Controls.Add(logs);
-
-            // Project links: open in the browser, LiteCap itself makes no network request.
-            string[][] links = {
-                new string[] { "link_github", Ui.RepoUrl },
-                new string[] { "link_feedback", Ui.RepoUrl + "/issues/new/choose" },
-                new string[] { "link_updates", Ui.RepoUrl + "/releases/latest" } };
-            int lx = 0, ly = ny + logs.Height + Ui.Px(8);
-            foreach (string[] link in links)
-            {
-                string url = link[1];
-                FlatButton b = SmallButton(L.T(link[0]), TextRenderer.MeasureText(L.T(link[0]), fSmall).Width + Ui.Px(28));
-                b.BackColor = Ui.Page;
-                b.Location = new Point(lx, ly);
-                b.Click += delegate { try { Process.Start(url); } catch { } };
-                page.Controls.Add(b);
-                lx += b.Width + Ui.Px(8);
-            }
             return page;
+        }
+
+        // About: the same layout as every Zerovora Studio app (see the Blinds About page).
+        // Header (logo, name, version · by), one-line summary, an info card, copyright.
+        Panel BuildAboutPage()
+        {
+            Panel page = new Panel();
+            page.BackColor = Ui.Page;
+            page.Bounds = new Rectangle(contentX, 0, contentW, H - Ui.Px(70));
+            int ls = Ui.Px(64);
+            if (logo != null)
+            {
+                PictureBox pb = new PictureBox();
+                pb.Image = Ui.Logo(ls);
+                pb.BackColor = Ui.Page;
+                pb.Bounds = new Rectangle(0, Ui.Px(28), ls, ls);
+                page.Controls.Add(pb);
+            }
+            Label name = MakeLabel("LiteCap", fPageTitle, Ui.Ink, Ui.Page);
+            name.Location = new Point(ls + Ui.Px(14), Ui.Px(32));
+            page.Controls.Add(name);
+            Label by = MakeLabel(L.F("about_by", Ui.Version, Ui.Publisher), fPageSub, Ui.InkSoft, Ui.Page);
+            by.Location = new Point(ls + Ui.Px(16), Ui.Px(66));
+            page.Controls.Add(by);
+            Label body = MakeLabel(L.T("about_body"), fSmall, Ui.Ink, Ui.Page);
+            body.AutoSize = false;
+            body.Bounds = new Rectangle(0, Ui.Px(108), contentW, Ui.Px(44));
+            page.Controls.Add(body);
+
+            int rowH = Ui.Px(44), pad = Ui.Px(20);
+            Card card = NewCard(page, Ui.Px(160), rowH * 6);
+            for (int i = 1; i < 6; i++) card.Dividers.Add(rowH * i);
+            InfoRow(card, 0, rowH, L.T("made_by"), new string[] { Ui.Publisher }, new Action[] { delegate { Open(Ui.PublisherUrl); } });
+            updateLink = InfoRow(card, rowH, rowH, L.T("updates"), new string[] { L.T("check_updates") }, new Action[] { delegate { UpdatesClicked(); } })[0];
+            RowText(card, L.T("auto_update"), null, rowH * 2, rowH, pad);
+            tgUpdate.BackColor = Ui.Surface;
+            tgUpdate.Size = new Size(Ui.Px(44), Ui.Px(24));
+            tgUpdate.Location = new Point(contentW - pad - tgUpdate.Width, rowH * 2 + (rowH - tgUpdate.Height) / 2);
+            tgUpdate.Checked = draft.AutoUpdate;
+            tgUpdate.AccessibleName = L.T("auto_update");
+            card.Controls.Add(tgUpdate);
+            new ToolTip().SetToolTip(tgUpdate, L.T("auto_update_desc"));
+            InfoRow(card, rowH * 3, rowH, L.T("privacy"), new string[] { L.T("privacy_value") }, new Action[] { delegate { Open(Ui.RepoUrl + "#privacy"); } });
+            InfoRow(card, rowH * 4, rowH, L.T("license"), new string[] { L.T("license_value") }, new Action[] { delegate { Open(Ui.RepoUrl + "/blob/main/LICENSE"); } });
+            InfoRow(card, rowH * 5, rowH, L.T("help"), new string[] { L.T("link_feedback"), L.T("open_logs") },
+                new Action[] { delegate { Open(Ui.RepoUrl + "/issues/new/choose"); }, delegate { Crash.OpenLogFolder(); } });
+
+            Label copy = MakeLabel(L.T("copyright"), fSmall, Ui.InkSoft, Ui.Page);
+            copy.Location = new Point(Ui.Px(2), card.Bottom + Ui.Px(12));
+            page.Controls.Add(copy);
+            SyncUpdateLink();
+            return page;
+        }
+
+        // A card row: bold title on the left, one or more links on the right, separated by " · ".
+        List<LinkLabel> InfoRow(Card card, int y, int rowH, string title, string[] texts, Action[] actions)
+        {
+            RowText(card, title, null, y, rowH, Ui.Px(20));
+            List<LinkLabel> links = new List<LinkLabel>();
+            int right = contentW - Ui.Px(20);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                if (i > 0)
+                {
+                    Label dot = MakeLabel("·", fBody, Ui.InkSoft, Ui.Surface);
+                    right -= dot.PreferredWidth;
+                    dot.Location = new Point(right, y + (rowH - dot.PreferredHeight) / 2);
+                    card.Controls.Add(dot);
+                }
+                LinkLabel l = new LinkLabel();
+                l.Text = texts[i];
+                l.Font = fBody;
+                l.AutoSize = false;
+                l.TextAlign = ContentAlignment.MiddleRight;
+                l.BackColor = Ui.Surface;
+                l.LinkColor = l.VisitedLinkColor = Ui.Blue;
+                l.ActiveLinkColor = Ui.BlueHover;
+                l.LinkBehavior = LinkBehavior.HoverUnderline;
+                l.UseMnemonic = false;
+                int w = i == 0 && texts.Length == 1 ? Ui.Px(300) : TextRenderer.MeasureText(texts[i], fBody).Width + Ui.Px(4);
+                l.Bounds = new Rectangle(right - w, y + (rowH - Ui.Px(24)) / 2, w, Ui.Px(24));
+                right -= w;
+                Action a = actions[i];
+                l.LinkClicked += delegate { a(); };
+                card.Controls.Add(l);
+                links.Add(l);
+            }
+            return links;
+        }
+
+        static void Open(string url)
+        {
+            try { Process.Start(url); } catch { }
+        }
+
+        void OnUpdaterChanged(object sender, EventArgs e) { if (!IsDisposed) SyncUpdateLink(); }
+
+        // The Updates row says what the last check found.
+        void SyncUpdateLink()
+        {
+            if (updateLink == null || updateLink.IsDisposed) return;
+            string text;
+            switch (Updater.State)
+            {
+                case UpdateState.Checking: text = L.T("update_checking"); break;
+                case UpdateState.Downloading:
+                case UpdateState.Installing: text = L.T("update_installing"); break;
+                case UpdateState.UpToDate: text = L.T("update_current"); break;
+                case UpdateState.Failed: text = L.T("update_check_failed"); break;
+                default:
+                    text = Updater.Latest != null ? L.F("update_available", Updater.Latest.Version) : L.T("check_updates");
+                    break;
+            }
+            updateLink.Text = text;
+            updateLink.Enabled = !Updater.Busy;
+        }
+
+        void UpdatesClicked()
+        {
+            if (Updater.Latest != null) { if (showUpdate != null) showUpdate(); }
+            else Updater.Check(true);
         }
 
         // Static keycap label for the cheat sheet.
@@ -519,7 +618,7 @@ namespace LiteCap
             foreach (FlatButton c in chips) c.Selected = c.Text == fbKB.Box.Text.Trim();
         }
 
-        void ShowPage(int i)
+        public void ShowPage(int i)
         {
             for (int k = 0; k < pages.Count; k++)
             {
@@ -560,6 +659,7 @@ namespace LiteCap
         {
             // A cancelled dialog must not leave a previewed language behind.
             if (DialogResult != DialogResult.OK) L.Lang = original.Lang;
+            Updater.Changed -= OnUpdaterChanged;
             base.OnFormClosed(e);
         }
 
@@ -640,6 +740,7 @@ namespace LiteCap
             Result.ShowPreview = draft.Preview;
             Result.Folder = folder;
             Result.Lang = draft.Lang;
+            Result.AutoUpdate = draft.AutoUpdate;
             Autostart = draft.Auto;
             DialogResult = DialogResult.OK;
             Close();

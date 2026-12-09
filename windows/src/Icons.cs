@@ -254,6 +254,16 @@ namespace LiteCap
                     g.DrawLine(p, 12, 11, 12, 16.5f);
                     Dot(g, b, 12, 7.6f, 1.2f);
                     break;
+                case "Download":
+                    g.DrawLine(p, 12, 3.5f, 12, 15);
+                    Lines(g, p, 7, 10.5f, 12, 15.5f, 17, 10.5f);
+                    Lines(g, p, 3.5f, 15.5f, 3.5f, 20.5f, 20.5f, 20.5f, 20.5f, 15.5f);
+                    break;
+                case "Shortcuts":
+                    using (GraphicsPath gp = RoundRect(2.5f, 5.5f, 8, 8, 2)) g.DrawPath(p, gp);
+                    using (GraphicsPath gp = RoundRect(13.5f, 5.5f, 8, 8, 2)) g.DrawPath(p, gp);
+                    g.DrawLine(p, 4, 18.5f, 20, 18.5f);
+                    break;
                 case "Globe":
                     g.DrawEllipse(p, 2.5f, 2.5f, 19, 19);
                     g.DrawEllipse(p, 8, 2.5f, 8, 19);

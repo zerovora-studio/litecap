@@ -168,7 +168,6 @@ namespace LiteCap
             A("prev_d", "右下角小窗显示大小与质量，点击可定位文件", "A small card shows size and quality; click to locate");
             A("auto_t", "开机自动启动", "Start with Windows");
             A("auto_d", "登录 Windows 后自动在托盘待命", "Waits in the tray after you sign in");
-            A("about_sub", "编辑模式下的快捷键速查。", "Editor shortcuts at a glance.");
             A("k_rect", "矩形", "Rectangle");
             A("k_ellipse", "椭圆", "Ellipse");
             A("k_arrow", "箭头", "Arrow");
@@ -182,7 +181,6 @@ namespace LiteCap
             A("k_right", "退出工具 / 重选", "Exit tool / reselect");
             A("k_cancel", "取消截图", "Cancel");
             A("key_right", "右键", "R-click");
-            A("about_ver", "{0}  v{1}  ·  轻量截图：JPG 永远小于上限，也可存 PNG", "{0}  v{1}  ·  JPG always under the limit, or lossless PNG");
             A("copyright", "© 2026 Zerovora Studio · MIT 许可", "© 2026 Zerovora Studio · MIT License");
             A("save", "保存", "Save");
             A("cancel", "取消", "Cancel");
@@ -193,10 +191,41 @@ namespace LiteCap
                 "Something went wrong. It has been logged and LiteCap will keep running.\n\nOpen the log folder? (Send the log file when reporting the issue.)");
             A("crash_fatal", "遇到严重错误，程序需要退出。错误已记录到日志，请重新打开轻截。",
                 "A serious error occurred and LiteCap has to close. It has been logged; please start LiteCap again.");
-            A("open_logs", "打开日志文件夹", "Open log folder");
-            A("link_github", "GitHub 主页", "GitHub");
+            // About and updates (same wording as Blinds)
+            A("nav_keys", "编辑快捷键", "Editor keys");
+            A("keys_sub", "截图编辑时可用的按键。", "Keys you can use while editing a capture.");
+            A("about_by", "版本 {0}  ·  {1} 出品", "Version {0}  ·  by {1}");
+            A("about_body", "按下快捷键截图，JPG 永远小于你设的上限，也可存无损 PNG；还能标注、离线识别文字和翻译。", "Press a hotkey to capture. JPG files always stay under your size limit, or save lossless PNG. Annotate, recognize text and translate, all offline.");
+            A("made_by", "出品", "Made by");
+            A("updates", "更新", "Updates");
+            A("check_updates", "检查更新", "Check for updates");
+            A("auto_update", "自动检查更新", "Check for updates automatically");
+            A("auto_update_desc", "联网时 LiteCap 会向 GitHub 查询有没有新版本，不会发送任何关于你的信息。", "When online, LiteCap asks GitHub whether there is a newer version. Nothing about you is sent.");
+            A("update_checking", "正在检查…", "Checking…");
+            A("update_current", "已是最新版本 · 再查一次", "You're up to date · Check again");
+            A("update_check_failed", "检查失败 · 重试", "Couldn't check · Try again");
+            A("update_available", "新版本 {0} 可用 · 更新", "LiteCap {0} is available · Update");
+            A("menu_update", "更新到 LiteCap {0}…", "Update to LiteCap {0}…");
+            A("update_toast", "LiteCap {0} 可以更新了。点这里更新，只要几秒钟。", "LiteCap {0} is ready. Click here to update; it takes a few seconds.");
+            A("update_window", "软件更新", "Software Update");
+            A("update_title", "LiteCap 有新版本了", "A new version of LiteCap is available");
+            A("update_notes", "查看更新内容", "What's new");
+            A("update_now", "立即更新", "Update Now");
+            A("update_later", "稍后", "Later");
+            A("update_downloading", "正在下载… {0}%", "Downloading… {0}%");
+            A("update_installing", "正在安装…", "Installing…");
+            A("update_download_page", "打开下载页面", "Open Download Page");
+            A("update_err_download", "下载没有完成。请检查网络后重试。", "The download didn't finish. Check the connection and try again.");
+            A("update_err_verify", "下载的文件没有通过校验，所以什么都没有改动。", "The downloaded file didn't pass the check, so nothing was changed.");
+            A("privacy", "隐私", "Privacy");
+            A("privacy_value", "截图只留在本机 · 查看说明", "Captures stay on your computer · Details");
+            A("license", "许可", "License");
+            A("license_value", "MIT 许可 · 查看条款", "MIT License · View terms");
+            A("help", "帮助", "Help");
             A("link_feedback", "反馈问题", "Send feedback");
-            A("link_updates", "检查新版本", "Check for updates");
+            A("open_logs", "打开日志文件夹", "Open log folder");
+            A("update_body", "LiteCap {0} 可以安装了，你现在用的是 {1}。更新只要几秒钟，完成后 LiteCap 会自动重新启动。", "LiteCap {0} is ready to install. You have {1}. It takes a few seconds, and LiteCap starts again by itself.");
+            A("update_err_replace", "LiteCap 无法在这个文件夹里替换自己。新的 LiteCap.exe 已在资源管理器中显示：把它复制过去覆盖旧文件即可。", "LiteCap couldn't replace itself in this folder. The new LiteCap.exe is shown in File Explorer: copy it over the old one.");
             A("err_folder", "保存位置无效或无法写入", "The save location is invalid or not writable");
         }
     }
