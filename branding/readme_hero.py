@@ -146,17 +146,17 @@ def toolbar_parts(editor):
     return parts
 
 
-def screen(lang):
+def screen(lang, t, with_toast):
     """The display: a dimmed desktop with the selection and the editor on top."""
     editor = Image.open(os.path.join(IMAGES, "editor-" + lang + ".png")).convert("RGBA")
     w, h = SCREEN
     out = wallpaper(SCREEN)
     d = ImageDraw.Draw(out)
     # The app being captured: a plain document window, mostly under the selection.
-    s = 0.78
+    s = 0.70
     sel = editor.crop(SELECTION)
     sel = sel.resize((int(sel.width * s), int(sel.height * s)), Image.LANCZOS)
-    sx, sy = (w - sel.width) // 2, 70
+    sx, sy = (w - sel.width) // 2 - 84, 74
     win = (sx - 18, sy - 44, sx + sel.width + 18, sy + sel.height + 18)
     d.rounded_rectangle(win, 10, fill=(246, 248, 251, 255))
     d.rounded_rectangle((win[0], win[1], win[2], win[1] + 30), 10, fill=(228, 232, 238, 255))
@@ -183,6 +183,9 @@ def screen(lang):
         out.alpha_composite(layer)
         out.alpha_composite(part, (px, y))
         y += part.height + 6
+    if with_toast:
+        # Where LiteCap puts it: the bottom-right corner of the screen.
+        toast(out, None, None, sel, t, lang, k=0.74, corner=14)
     return out, sel
 
 
@@ -199,34 +202,37 @@ def display(canvas, screen_img, x, y):
     return w, h
 
 
-def toast(canvas, x, y, thumb_src, t, lang):
-    """LiteCap's notice after a capture (Tray.cs PreviewToast), drawn at 1.5x."""
-    k = 1.3
+def toast(canvas, x, y, thumb_src, t, lang, k=1.0, corner=None):
+    """LiteCap's notice after a capture (Tray.cs PreviewToast), drawn at k times."""
     pad, bw, bh = int(14 * k), int(116 * k), int(76 * k)
     tw, th = int(372 * k), int(108 * k)
     card = Image.new("RGBA", (tw, th), (255, 255, 255, 255))
     d = ImageDraw.Draw(card)
-    d.rounded_rectangle((0, 0, tw - 1, th - 1), 12, outline=(226, 230, 236), width=2)
+    d.rounded_rectangle((0, 0, tw - 1, th - 1), 10, outline=(226, 230, 236), width=1)
     box = (pad, (th - bh) // 2, pad + bw, (th - bh) // 2 + bh)
-    d.rounded_rectangle(box, 10, fill=(243, 245, 248))
+    d.rounded_rectangle(box, 7, fill=(243, 245, 248))
     th_img = thumb_src.copy()
-    th_img.thumbnail((bw - 12, bh - 12), Image.LANCZOS)
+    th_img.thumbnail((bw - int(8 * k), bh - int(8 * k)), Image.LANCZOS)
     ix, iy = box[0] + (bw - th_img.width) // 2, box[1] + (bh - th_img.height) // 2
-    card.paste(th_img, (ix, iy), rounded_mask(th_img.size, 6))
-    d.rounded_rectangle((ix, iy, ix + th_img.width - 1, iy + th_img.height - 1), 6, outline=(214, 220, 228))
+    card.paste(th_img, (ix, iy), rounded_mask(th_img.size, 4))
+    d.rounded_rectangle((ix, iy, ix + th_img.width - 1, iy + th_img.height - 1), 4, outline=(214, 220, 228))
 
     tx = box[2] + pad
     ty = int(16 * k)
     r = int(9 * k)
-    d.ellipse((tx, ty + 3, tx + 2 * r, ty + 3 + 2 * r), fill=(22, 163, 74))
-    cx, cy = tx + r, ty + 3 + r
-    d.line([(cx - 6, cy), (cx - 2, cy + 5), (cx + 7, cy - 5)], fill=(255, 255, 255), width=3, joint="curve")
-    d.text((tx + 2 * r + 12, ty + 3 + r), t["toast_title"], font=font("SemiBold", 21, lang), fill=(17, 24, 39), anchor="lm")
-    d.text((tx, ty + 44), t["toast_info"], font=font("Regular", 16, lang), fill=(100, 110, 126))
-    d.text((tx, ty + 74), t["toast_link"], font=font("Medium", 16, lang), fill=(37, 99, 235))
+    d.ellipse((tx, ty + 2, tx + 2 * r, ty + 2 + 2 * r), fill=(22, 163, 74))
+    cx, cy, u = tx + r, ty + 2 + r, r / 9
+    d.line([(cx - 4 * u, cy), (cx - 1.3 * u, cy + 3.3 * u), (cx + 4.6 * u, cy - 3.3 * u)], fill=(255, 255, 255),
+           width=max(2, int(2 * u)), joint="curve")
+    d.text((tx + 2 * r + int(8 * k), ty + 2 + r), t["toast_title"], font=font("SemiBold", int(16 * k), lang),
+           fill=(17, 24, 39), anchor="lm")
+    d.text((tx, ty + int(32 * k)), t["toast_info"], font=font("Regular", int(12.5 * k), lang), fill=(100, 110, 126))
+    d.text((tx, ty + int(56 * k)), t["toast_link"], font=font("Medium", int(12.5 * k), lang), fill=(37, 99, 235))
 
-    shadow(canvas, (x, y, x + tw, y + th), 14, 150, 22, dy=10)
-    canvas.paste(card, (x, y), rounded_mask(card.size, 14))
+    if corner is not None:
+        x, y = canvas.width - tw - corner, canvas.height - th - corner
+    shadow(canvas, (x, y, x + tw, y + th), 10, 130, 10, dy=4)
+    canvas.paste(card, (x, y), rounded_mask(card.size, 10))
 
 
 def meter(canvas, d, x, y, t, lang):
@@ -249,16 +255,15 @@ def meter(canvas, d, x, y, t, lang):
     d.line([(x + w, by - 4), (x + w, by + 14)], fill=(255, 255, 255, 160), width=2)
 
 
-def render(lang):
+def render(lang, with_toast=True, out=None):
     t = TEXT[lang]
     canvas = gradient((W, H), [(0, (12, 20, 40)), (0.55, (16, 34, 72)), (1, (24, 58, 120))], horizontal=True)
     glow(canvas, (860, 20, 1640, 800), (59, 130, 246, 80), 170)
     glow(canvas, (-200, 500, 500, 1100), (52, 84, 140, 110), 160)
 
-    scr, sel = screen(lang)
+    scr, sel = screen(lang, t, with_toast)
     dx, dy = W - 56 - SCREEN[0] - 28, 70
     dw, dh = display(canvas, scr, dx, dy)
-    toast(canvas, dx - 96, dy + dh - 70, sel, t, lang)
 
     d = ImageDraw.Draw(canvas)
     x = 84
@@ -281,7 +286,7 @@ def render(lang):
     d = ImageDraw.Draw(canvas)
     d.text((x, 640), t["foot"], font=font("Medium", 18, lang), fill=(120, 142, 172))
 
-    out = os.path.join(IMAGES, "hero-" + lang + ".png")
+    out = out or os.path.join(IMAGES, "hero-" + lang + ".png")
     canvas.convert("RGB").save(out, optimize=True)
     print("Wrote", out)
 
