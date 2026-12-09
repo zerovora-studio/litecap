@@ -2,17 +2,12 @@
 
 All notable changes to LiteCap are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] — 2026-12-09
 
-### Added
-- **Automatic updates**, like Blinds: LiteCap checks GitHub for a new release every few hours while online. "Update Now" downloads it, checks its SHA-256, replaces the app and restarts it. Windows announces it in a tray notification, macOS in a small window; the tray / menu-bar menu shows "Update to LiteCap x.y.z…". Turn it off in Settings → About
-
-### Changed
-- **About page uses the Zerovora Studio layout** shared with Blinds: logo, version · by Zerovora Studio, a short summary, then Made by, Updates, Check automatically, Privacy, License and Help rows, and the copyright line. The editor shortcut list moved to its own "Editor keys" page
-- **The Chinese interface calls the app 轻截 everywhere**, including the About page and the update window
-
-### Fixed
-- **Windows: translation works on PCs without the Visual C++ Redistributable.** The translation pack now carries the Visual C++ runtime next to ONNX Runtime, so nothing else needs to be installed. If a pack downloaded earlier can't run on this PC, LiteCap offers to download it again
+- LiteCap now updates itself: when a new version is out, **Update Now** installs it in a few seconds.
+- A new About page, shared with Blinds; the editor keys have their own page.
+- The Chinese interface calls the app 轻截 everywhere.
+- Windows: translation no longer needs the Visual C++ Redistributable. If your translation pack is the old one, LiteCap offers to download it again.
 
 ## [1.1.0] — 2026-12-08
 
