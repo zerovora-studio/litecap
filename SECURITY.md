@@ -18,4 +18,6 @@ before disclosing publicly.
 
 - LiteCap is not code-signed or notarized; Windows SmartScreen and macOS Gatekeeper warnings are expected.
   Only download it from this repository's Releases page.
-- The only network access is the optional, user-approved download of the Windows translation pack from this repository's releases.
+- LiteCap goes online only to check this repository's latest release for updates (every few hours; can be turned off
+  in Settings → About), to download an update when you choose **Update Now** (checked against its SHA-256 before it
+  replaces the app), and, on Windows, for the optional, user-approved download of the translation pack.
