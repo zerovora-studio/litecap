@@ -1,0 +1,49 @@
+# Re-runs "Build & Release" when one of its jobs was cancelled because GitHub never
+# found a free runner for it ("The job was not acquired by Runner ... after multiple
+# attempts"). That happens when GitHub's hosted Macs are short. Only those cancelled
+# jobs and the jobs that depend on them run again; real build failures are left alone.
+
+name: Retry runner timeouts
+
+on:
+  workflow_run:
+    workflows: ["Build & Release"]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    name: Re-run jobs that never got a runner
+    if: github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run if a job was never picked up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          MAX_ATTEMPTS: "3"
+        run: |
+          set -euo pipefail
+          if [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ]; then
+            echo "::warning::Run $RUN_ID already tried $ATTEMPT times; not retrying again."
+            exit 0
+          fi
+          stuck=""
+          for check in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+              --jq '.jobs[] | select(.conclusion == "cancelled") | .check_run_url | split("/") | last'); do
+            if gh api "repos/$GITHUB_REPOSITORY/check-runs/$check/annotations" --jq '.[].message' \
+                | grep -q "not acquired by Runner"; then
+              stuck="$stuck $check"
+            fi
+          done
+          if [ -z "$stuck" ]; then
+            echo "No job timed out waiting for a runner; nothing to retry."
+            exit 0
+          fi
+          echo "Jobs that never got a runner (check runs):$stuck"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
+          echo "Started attempt $((ATTEMPT + 1)) of run $RUN_ID."
