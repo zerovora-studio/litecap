@@ -200,15 +200,15 @@ namespace LiteCap
             A("updates", "更新", "Updates");
             A("check_updates", "检查更新", "Check for updates");
             A("auto_update", "自动检查更新", "Check for updates automatically");
-            A("auto_update_desc", "联网时 LiteCap 会向 GitHub 查询有没有新版本，不会发送任何关于你的信息。", "When online, LiteCap asks GitHub whether there is a newer version. Nothing about you is sent.");
+            A("auto_update_desc", "联网时轻截会向 GitHub 查询有没有新版本，不会发送任何关于你的信息。", "When online, LiteCap asks GitHub whether there is a newer version. Nothing about you is sent.");
             A("update_checking", "正在检查…", "Checking…");
             A("update_current", "已是最新版本 · 再查一次", "You're up to date · Check again");
             A("update_check_failed", "检查失败 · 重试", "Couldn't check · Try again");
             A("update_available", "新版本 {0} 可用 · 更新", "LiteCap {0} is available · Update");
-            A("menu_update", "更新到 LiteCap {0}…", "Update to LiteCap {0}…");
-            A("update_toast", "LiteCap {0} 可以更新了。点这里更新，只要几秒钟。", "LiteCap {0} is ready. Click here to update; it takes a few seconds.");
+            A("menu_update", "更新到轻截 {0}…", "Update to LiteCap {0}…");
+            A("update_toast", "轻截 {0} 可以更新了。点这里更新，只要几秒钟。", "LiteCap {0} is ready. Click here to update; it takes a few seconds.");
             A("update_window", "软件更新", "Software Update");
-            A("update_title", "LiteCap 有新版本了", "A new version of LiteCap is available");
+            A("update_title", "轻截 LiteCap 有新版本了", "A new version of LiteCap is available");
             A("update_notes", "查看更新内容", "What's new");
             A("update_now", "立即更新", "Update Now");
             A("update_later", "稍后", "Later");
@@ -224,8 +224,8 @@ namespace LiteCap
             A("help", "帮助", "Help");
             A("link_feedback", "反馈问题", "Send feedback");
             A("open_logs", "打开日志文件夹", "Open log folder");
-            A("update_body", "LiteCap {0} 可以安装了，你现在用的是 {1}。更新只要几秒钟，完成后 LiteCap 会自动重新启动。", "LiteCap {0} is ready to install. You have {1}. It takes a few seconds, and LiteCap starts again by itself.");
-            A("update_err_replace", "LiteCap 无法在这个文件夹里替换自己。新的 LiteCap.exe 已在资源管理器中显示：把它复制过去覆盖旧文件即可。", "LiteCap couldn't replace itself in this folder. The new LiteCap.exe is shown in File Explorer: copy it over the old one.");
+            A("update_body", "轻截 {0} 可以安装了，你现在用的是 {1}。更新只要几秒钟，完成后轻截会自动重新启动。", "LiteCap {0} is ready to install. You have {1}. It takes a few seconds, and LiteCap starts again by itself.");
+            A("update_err_replace", "轻截无法在这个文件夹里替换自己。新的 LiteCap.exe 已在资源管理器中显示：把它复制过去覆盖旧文件即可。", "LiteCap couldn't replace itself in this folder. The new LiteCap.exe is shown in File Explorer: copy it over the old one.");
             A("err_folder", "保存位置无效或无法写入", "The save location is invalid or not writable");
         }
     }

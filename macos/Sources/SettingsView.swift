@@ -360,7 +360,7 @@ struct AboutTab: View {
             HStack(spacing: 16) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("LiteCap").font(.system(size: 22, weight: .semibold))
+                    Text(L.t("app")).font(.system(size: 22, weight: .semibold))
                     Text(L.f("about_by", AppInfo.version, AppInfo.publisher)).font(.system(size: 12)).foregroundColor(.secondary)
                 }
                 Spacer()

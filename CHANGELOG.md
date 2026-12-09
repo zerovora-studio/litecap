@@ -9,6 +9,7 @@ All notable changes to LiteCap are documented here. The project follows [Semanti
 
 ### Changed
 - **About page uses the Zerovora Studio layout** shared with Blinds: logo, version · by Zerovora Studio, a short summary, then Made by, Updates, Check automatically, Privacy, License and Help rows, and the copyright line. The editor shortcut list moved to its own "Editor keys" page
+- **The Chinese interface calls the app 轻截 everywhere**, including the About page and the update window
 
 ### Fixed
 - **Windows: translation works on PCs without the Visual C++ Redistributable.** The translation pack now carries the Visual C++ runtime next to ONNX Runtime, so nothing else needs to be installed. If a pack downloaded earlier can't run on this PC, LiteCap offers to download it again
