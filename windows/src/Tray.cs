@@ -361,10 +361,13 @@ namespace LiteCap
         readonly HotkeyWindow hotkeys;
         readonly Icon appIcon;
         Settings settings;
-        ToolStripMenuItem miRegion, miFull, miOcr;
+        ToolStripMenuItem miRegion, miFull, miOcr, miUpdate;
+        ToolStripSeparator sepUpdate;
         ToolStripLabel header;
         bool busy;
+        bool balloonIsUpdate;   // the balloon on screen announces an update; clicking it opens the update window
         SettingsForm settingsForm;
+        UpdateForm updateForm;
 
         public TrayApp()
         {
@@ -390,15 +393,61 @@ namespace LiteCap
 
             if (failed.Count > 0)
             {
-                tray.ShowBalloonTip(5000, L.T("hk_busy_title"),
+                Balloon(5000, L.T("hk_busy_title"),
                     L.F("hk_busy_body", string.Join(L.T("list_sep"), failed.ToArray())), ToolTipIcon.Warning);
             }
             else if (!settings.Welcomed)
             {
-                tray.ShowBalloonTip(5000, L.F("started_title", L.T("app")), L.F("started_body", HotkeySummary()), ToolTipIcon.Info);
+                Balloon(5000, L.F("started_title", L.T("app")), L.F("started_body", HotkeySummary()), ToolTipIcon.Info);
                 settings.Welcomed = true;
                 settings.Save();
             }
+
+            tray.BalloonTipClicked += delegate { if (balloonIsUpdate) ShowUpdate(); };
+            Updater.Automatic = delegate { return settings.AutoUpdate; };
+            Updater.Quit = delegate
+            {
+                if (settingsForm != null) settingsForm.Close();
+                ExitThread();
+            };
+            Updater.Changed += delegate { SyncUpdateItem(); };
+            Updater.Found += delegate { AnnounceUpdate(); };
+            Updater.Start();
+        }
+
+        // ---------------- updates ----------------
+
+        // The "Update to LiteCap x.y.z…" item at the top of the menu, shown while one is available.
+        void SyncUpdateItem()
+        {
+            if (miUpdate == null) return;
+            bool has = Updater.Latest != null;
+            miUpdate.Text = has ? L.F("menu_update", Updater.Latest.Version) : "";
+            miUpdate.Visible = has;
+            sepUpdate.Visible = has;
+        }
+
+        void AnnounceUpdate()
+        {
+            if (Updater.Latest == null) return;
+            Balloon(8000, L.T("update_title"), L.F("update_toast", Updater.Latest.Version), ToolTipIcon.Info);
+            balloonIsUpdate = true;
+        }
+
+        void Balloon(int ms, string title, string text, ToolTipIcon icon)
+        {
+            balloonIsUpdate = false;
+            tray.ShowBalloonTip(ms, title, text, icon);
+        }
+
+        void ShowUpdate()
+        {
+            if (Updater.Latest == null) return;
+            if (updateForm != null && !updateForm.IsDisposed) { updateForm.Activate(); return; }
+            updateForm = new UpdateForm();
+            updateForm.FormClosed += delegate { updateForm.Dispose(); updateForm = null; };
+            updateForm.Show();
+            updateForm.Activate();
         }
 
         void UpdateTrayText()
@@ -443,6 +492,12 @@ namespace LiteCap
             m.Items.Add(header);
             m.Items.Add(new ToolStripSeparator());
 
+            miUpdate = Item("", "Download", delegate { ShowUpdate(); });
+            miUpdate.Font = Ui.F(13.5f, FontStyle.Bold);
+            sepUpdate = new ToolStripSeparator();
+            m.Items.Add(miUpdate);
+            m.Items.Add(sepUpdate);
+
             miRegion = Item(L.T("region"), "Region", delegate { StartCapture(CaptureMode.Region, true); });
             miRegion.Font = Ui.F(13.5f, FontStyle.Bold);
             miFull = Item(L.T("full"), "Full", delegate { StartCapture(CaptureMode.FullScreen, true); });
@@ -456,6 +511,7 @@ namespace LiteCap
             m.Items.Add(Item(L.T("settings_menu"), "Gear", delegate { OpenSettings(); }));
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(Item(L.T("exit"), "Exit", delegate { ExitThread(); }));
+            SyncUpdateItem();
             return m;
         }
 
@@ -487,7 +543,7 @@ namespace LiteCap
             try
             {
                 using (Icon big = Ui.AppIcon(32))
-                using (SettingsForm f = new SettingsForm(settings, IsAutostart(), big, TestHotkeys, SuspendHotkeys))
+                using (SettingsForm f = new SettingsForm(settings, IsAutostart(), big, TestHotkeys, SuspendHotkeys, ShowUpdate))
                 {
                     settingsForm = f;
                     if (f.ShowDialog() == DialogResult.OK)
@@ -508,7 +564,7 @@ namespace LiteCap
                 settingsForm = null;
                 List<string> failed = ApplyHotkeys();
                 if (failed.Count > 0)
-                    tray.ShowBalloonTip(4000, L.T("hk_busy_title"), string.Join(L.T("list_sep"), failed.ToArray()), ToolTipIcon.Warning);
+                    Balloon(4000, L.T("hk_busy_title"), string.Join(L.T("list_sep"), failed.ToArray()), ToolTipIcon.Warning);
             }
         }
 
@@ -723,7 +779,7 @@ namespace LiteCap
         void ShowError(Exception ex)
         {
             Crash.Log(ex, "capture");
-            tray.ShowBalloonTip(4000, L.T("fail"), ex.Message, ToolTipIcon.Error);
+            Balloon(4000, L.T("fail"), ex.Message, ToolTipIcon.Error);
         }
 
         // ---------------- misc ----------------

@@ -4,6 +4,12 @@ All notable changes to LiteCap are documented here. The project follows [Semanti
 
 ## [Unreleased]
 
+### Added
+- **Automatic updates**, like Blinds: LiteCap checks GitHub for a new release every few hours while online. "Update Now" downloads it, checks its SHA-256, replaces the app and restarts it. Windows announces it in a tray notification, macOS in a small window; the tray / menu-bar menu shows "Update to LiteCap x.y.z…". Turn it off in Settings → About
+
+### Changed
+- **About page uses the Zerovora Studio layout** shared with Blinds: logo, version · by Zerovora Studio, a short summary, then Made by, Updates, Check automatically, Privacy, License and Help rows, and the copyright line. The editor shortcut list moved to its own "Editor keys" page
+
 ### Fixed
 - **Windows: translation works on PCs without the Visual C++ Redistributable.** The translation pack now carries the Visual C++ runtime next to ONNX Runtime, so nothing else needs to be installed. If a pack downloaded earlier can't run on this PC, LiteCap offers to download it again
 

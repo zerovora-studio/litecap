@@ -98,6 +98,7 @@ final class AppSettings: ObservableObject {
     @Published var png: Bool { didSet { d.set(png ? "png" : "jpg", forKey: "format") } }   // PNG: lossless, no size limit
     @Published var editAfterCapture: Bool { didSet { d.set(editAfterCapture, forKey: "editAfterCapture") } }
     @Published var showPreview: Bool { didSet { d.set(showPreview, forKey: "showPreview") } }
+    @Published var autoUpdate: Bool { didSet { d.set(autoUpdate, forKey: "autoUpdate") } }   // ask GitHub every few hours
     @Published var folder: String { didSet { d.set(folder, forKey: "folder") } }
     @Published var lang: Lang { didSet { d.set(lang.rawValue, forKey: "lang"); L.lang = lang } }
     @Published var hkRegion: Hotkey { didSet { store(hkRegion, "hkRegion") } }
@@ -139,6 +140,7 @@ final class AppSettings: ObservableObject {
         png = ud.string(forKey: "format") == "png"
         editAfterCapture = ud.object(forKey: "editAfterCapture") as? Bool ?? true
         showPreview = ud.object(forKey: "showPreview") as? Bool ?? true
+        autoUpdate = ud.object(forKey: "autoUpdate") as? Bool ?? true
         folder = ud.string(forKey: "folder") ?? AppSettings.defaultFolder
         // English is the default; langVer 1 resets older installs to English once.
         if ud.integer(forKey: "langVer") < 1 {

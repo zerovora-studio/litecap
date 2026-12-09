@@ -32,6 +32,9 @@ namespace LiteCap
         static int Main(string[] args)
         {
             if (args.Length >= 3 && args[0] == "--translate-selftest") return TranslateSelfTest.Run(args[1], args[2]);
+            if (args.Length >= 2 && args[0] == "--render-previews") { Screenshots.Render(args[1]); return 0; }
+            // A freshly updated exe waits here for the old one to quit (it still holds the mutex).
+            Updater.AfterUpdate(args);
             bool created;
             Settings boot = Settings.Load();
             L.Lang = boot.Lang;
@@ -235,6 +238,8 @@ namespace LiteCap
         public static readonly Color Danger = Color.FromArgb(220, 38, 38);
         public const string Version = "1.1.0";
         public const string RepoUrl = "https://github.com/zerovora-studio/litecap";
+        public const string Publisher = "Zerovora Studio";
+        public const string PublisherUrl = "https://github.com/zerovora-studio";
 
         public static GraphicsPath Round(Rectangle r, int radius)
         {
@@ -430,6 +435,7 @@ namespace LiteCap
         public bool AdjustSelection = true;  // after dragging, allow move/resize before confirming
         public bool ShowPreview = true;      // small preview popup after each capture
         public bool Welcomed = false;
+        public bool AutoUpdate = true;       // ask GitHub for a newer version every few hours
         public string Lang = "en";   // English first; Chinese is optional
         public Hotkey HkRegion = DefaultRegion;
         public Hotkey HkFull = DefaultFull;
@@ -473,6 +479,7 @@ namespace LiteCap
                     else if (k == "adjust") s.AdjustSelection = v == "1";
                     else if (k == "preview") s.ShowPreview = v == "1";
                     else if (k == "welcomed") s.Welcomed = v == "1";
+                    else if (k == "autoUpdate") s.AutoUpdate = v == "1";
                     else if (k == "hkRegion") s.HkRegion = Hotkey.Parse(v, DefaultRegion);
                     else if (k == "hkFull") s.HkFull = Hotkey.Parse(v, DefaultFull);
                     else if (k == "hkOcr") s.HkOcr = Hotkey.Parse(v, DefaultOcr);
@@ -513,6 +520,7 @@ namespace LiteCap
                     "adjust=" + (AdjustSelection ? "1" : "0"),
                     "preview=" + (ShowPreview ? "1" : "0"),
                     "welcomed=" + (Welcomed ? "1" : "0"),
+                    "autoUpdate=" + (AutoUpdate ? "1" : "0"),
                     "hkRegion=" + HkRegion.Serialize(),
                     "hkFull=" + HkFull.Serialize(),
                     "hkOcr=" + HkOcr.Serialize(),

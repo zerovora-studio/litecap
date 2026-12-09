@@ -46,7 +46,7 @@
 **macOS 13+**（M 系列和 Intel）：打开 [LiteCap.dmg](https://github.com/zerovora-studio/litecap/releases/latest/download/LiteCap.dmg)，把 LiteCap 拖进“应用程序”。
 第一次打开时在 **系统设置 → 隐私与安全性 → 仍要打开** 里允许，再在 **屏幕录制** 里打开 LiteCap，然后重新打开它。
 
-更新：到 [Releases](https://github.com/zerovora-studio/litecap/releases) 下载新版替换旧的即可，设置会保留。
+更新：LiteCap 会自动提示新版本，点“立即更新”即可（也可以在 设置 → 关于 → 检查更新）。也可以到 [Releases](https://github.com/zerovora-studio/litecap/releases) 下载新版替换旧的，设置会保留。
 
 ## 使用
 
@@ -72,7 +72,7 @@ macOS 15+ 用系统自带的「翻译」；macOS 13–14 不显示翻译按钮�
 
 ## 隐私
 
-截图、识别出的文字、翻译和设置都只留在本机。唯一的联网是 Windows 上经你同意后下载一次翻译包。只在出错时写日志
+截图、识别出的文字、翻译和设置都只留在本机。联网只有两处：每隔几小时向 GitHub 查询有没有新版本（可在 设置 → 关于 里关掉），以及 Windows 上经你同意后下载一次翻译包。不会发送任何关于你的信息。只在出错时写日志
 （`%APPDATA%\LiteCap\logs` 或 `~/Library/Logs/LiteCap`）。
 
 ## 开发与反馈

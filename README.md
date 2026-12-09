@@ -47,7 +47,7 @@ Put it in a fixed folder before turning on "Start with Windows".
 Applications. On first launch, allow it in **System Settings → Privacy & Security → Open Anyway**, then turn LiteCap on
 under **Screen Recording** and reopen it.
 
-To update, download the new version from [Releases](https://github.com/zerovora-studio/litecap/releases) and replace the old one; your settings are kept.
+LiteCap updates itself: when a new version is out it offers "Update Now" (or use Settings → About → Check for updates). You can also download it from [Releases](https://github.com/zerovora-studio/litecap/releases) and replace the old one; your settings are kept.
 
 ## Usage
 
@@ -76,8 +76,9 @@ Good enough to understand a text, not to publish it.
 
 ## Privacy
 
-Screenshots, recognized text, translations and settings stay on your computer. The only network access is the
-optional one-time translation pack download on Windows. Logs are written only on errors
+Screenshots, recognized text, translations and settings stay on your computer. LiteCap goes online only to check
+GitHub for a new version every few hours (turn it off in Settings → About) and, on Windows, for the optional one-time
+translation pack download. Nothing about you is sent. Logs are written only on errors
 (`%APPDATA%\LiteCap\logs` or `~/Library/Logs/LiteCap`).
 
 ## Development and feedback
