@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor-en.png" width="720" alt="Editor with annotation toolbar">
+  <img src="docs/images/hero-en.png" width="800" alt="LiteCap capturing an area with the annotation toolbar, and the notice: Copied, 86.4 KB">
 </p>
 
 ## Features
