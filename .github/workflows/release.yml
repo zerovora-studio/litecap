@@ -86,7 +86,10 @@ jobs:
   macos:
     name: Build macOS
     needs: version
-    runs-on: macos-latest
+    # Intel Mac: GitHub's Apple-silicon (arm64) Macs are often too busy, and a job that
+    # waits about 15 minutes for one is cancelled. The app is still built universal.
+    # GitHub will retire Intel Macs at some point; switch back to macos-26 then.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
       - name: Compile universal binary (Apple silicon + Intel)
