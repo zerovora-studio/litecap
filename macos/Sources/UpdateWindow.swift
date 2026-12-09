@@ -63,20 +63,24 @@ struct UpdateView: View {
             Spacer(minLength: 16)
             HStack(spacing: 8) {
                 Spacer()
-                Button(L.t("update_later")) { close() }
+                // The width goes on the label, so the bezel grows with it and the buttons sit side by side.
+                Button { close() } label: { Text(L.t("update_later")).frame(minWidth: 72) }
                     .keyboardShortcut(.cancelAction)
-                    .frame(minWidth: 110)
+                    .controlSize(.large)
                     .disabled(busy)
-                Button(failed != nil ? L.t("update_download_page") : L.t("update_now")) {
+                Button {
                     if case .installFailed(let r, _) = u.state {
                         NSWorkspace.shared.open(r.page)
                         close()
                     } else {
                         u.install()
                     }
+                } label: {
+                    Text(failed != nil ? L.t("update_download_page") : L.t("update_now")).frame(minWidth: 96)
                 }
                 .keyboardShortcut(.defaultAction)
-                .frame(minWidth: 140)
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .disabled(busy)
             }
         }
