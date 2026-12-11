@@ -51,10 +51,14 @@ final class PinWindow: NSWindow {
 
     /// Resizes to `next` (1 = 100%), keeping the image's aspect ratio and the screen point `p` in place.
     func setScale(_ next: CGFloat, around p: CGPoint) {
-        let s = min(PinWindow.maxScale, max(PinWindow.minScale, next))
+        // The floor keeps the short side at least 24 pt without going above 100%,
+        // so one shared scale sizes both sides and the image is never stretched.
+        let fit = 24 / max(1, min(naturalSize.width, naturalSize.height))
+        let lowest = max(PinWindow.minScale, min(1, fit))
+        let s = min(PinWindow.maxScale, max(lowest, next))
         let f = frame
-        let w = max(24, (naturalSize.width * s).rounded())
-        let h = max(24, (naturalSize.height * s).rounded())
+        let w = max(1, (naturalSize.width * s).rounded())
+        let h = max(1, (naturalSize.height * s).rounded())
         let fx = f.width > 0 ? (p.x - f.minX) / f.width : 0.5
         let fy = f.height > 0 ? (p.y - f.minY) / f.height : 0.5
         setFrame(CGRect(x: (p.x - fx * w).rounded(), y: (p.y - fy * h).rounded(), width: w, height: h), display: true)

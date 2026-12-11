@@ -110,18 +110,29 @@ namespace LiteCap
             }
         }
 
+        // Smallest scale allowed: keeps the short side at least 24 px without going above 100%,
+        // so one shared scale sizes both sides and the image is never stretched.
+        double Floor
+        {
+            get
+            {
+                double fit = Ui.Px(24) / (double)Math.Max(1, Math.Min(image.Width, image.Height));
+                return Math.Max(MinScale, Math.Min(1.0, fit));
+            }
+        }
+
         // Resizes around `anchor` (client coordinates), keeping the image's aspect ratio.
         void Zoom(double factor, Point anchor)
         {
-            double next = Math.Max(MinScale, Math.Min(MaxScale, scale * factor));
+            double next = Math.Max(Floor, Math.Min(MaxScale, scale * factor));
             if (Math.Abs(next - scale) < 0.0001) return;
             ApplyScale(next, anchor);
         }
 
         void ApplyScale(double next, Point anchor)
         {
-            int w = Math.Max(Ui.Px(24), (int)Math.Round(image.Width * next));
-            int h = Math.Max(Ui.Px(24), (int)Math.Round(image.Height * next));
+            int w = Math.Max(1, (int)Math.Round(image.Width * next));
+            int h = Math.Max(1, (int)Math.Round(image.Height * next));
             double fx = Width > 0 ? (double)anchor.X / Width : 0.5, fy = Height > 0 ? (double)anchor.Y / Height : 0.5;
             Point screenAnchor = PointToScreen(anchor);
             scale = next;
@@ -165,7 +176,7 @@ namespace LiteCap
                 // Follow whichever direction moved more, so the corner tracks the cursor.
                 double sx = (double)(boundsAtStart.Width + dx) / image.Width;
                 double sy = (double)(boundsAtStart.Height + dy) / image.Height;
-                double next = Math.Max(MinScale, Math.Min(MaxScale, Math.Max(sx, sy)));
+                double next = Math.Max(Floor, Math.Min(MaxScale, Math.Max(sx, sy)));
                 if (Math.Abs(next - scale) > 0.0001) ApplyScale(next, Point.Empty);
             }
             else
