@@ -92,6 +92,8 @@ struct Hotkey: Equatable, Codable {
 
 final class AppSettings: ObservableObject {
     static let shared = AppSettings()
+    /// Size limits offered in the menu bar's one-click switch. Any other value set in Settings is kept.
+    static let limitPresets = [50, 100, 200, 500]
     private let d = UserDefaults.standard
 
     @Published var maxKB: Int { didSet { d.set(maxKB, forKey: "maxKB") } }

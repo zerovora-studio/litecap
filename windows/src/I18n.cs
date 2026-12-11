@@ -94,6 +94,9 @@ namespace LiteCap
             A("open_folder", "打开截图文件夹", "Open screenshots folder");
             A("settings_menu", "设置…", "Settings…");
             A("exit", "退出", "Exit");
+            A("menu_limit", "大小上限", "Size limit");
+            A("limit_item", "{0} KB", "{0} KB");
+            A("limit_png", "PNG（无损，不限大小）", "PNG (lossless, no limit)");
             A("tray_tip", "{0} · JPG < {1}KB", "{0} · JPG < {1}KB");
             A("header", "{0}   ·   JPG < {1} KB", "{0}   ·   JPG < {1} KB");
             A("header_png", "{0}   ·   PNG", "{0}   ·   PNG");

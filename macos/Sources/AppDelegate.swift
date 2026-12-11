@@ -110,6 +110,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         addItem(m, L.t("ocr"), "text.viewfinder", #selector(menuOcr), settings.hkOcr)
         addItem(m, L.t("delay"), "timer", #selector(menuDelay), nil)
         m.addItem(.separator())
+        m.addItem(limitMenuItem())
         addItem(m, L.t("open_folder"), "folder", #selector(menuOpenFolder), nil)
         addItem(m, L.t("settings_menu"), "gearshape", #selector(menuSettings), nil)
         m.addItem(.separator())
@@ -123,6 +124,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.target = self
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         m.addItem(item)
+    }
+
+    // "Size limit" submenu: the preset JPG limits (plus the current one if it was set to another
+    // value in Settings) and PNG. Picking a limit also switches to JPG, since only JPG has a limit.
+    private func limitMenuItem() -> NSMenuItem {
+        let current = settings.png ? "PNG" : L.f("limit_item", settings.maxKB)
+        let item = NSMenuItem(title: L.f("menu_limit_value", current), action: nil, keyEquivalent: "")
+        item.image = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: nil)
+        let sub = NSMenu()
+        var limits = AppSettings.limitPresets
+        if !limits.contains(settings.maxKB) { limits.append(settings.maxKB) }
+        for kb in limits.sorted() {
+            let i = NSMenuItem(title: L.f("limit_item", kb), action: #selector(menuPickLimit(_:)), keyEquivalent: "")
+            i.target = self
+            i.tag = kb
+            i.state = !settings.png && settings.maxKB == kb ? .on : .off
+            sub.addItem(i)
+        }
+        sub.addItem(.separator())
+        let png = NSMenuItem(title: L.t("limit_png"), action: #selector(menuPickPng), keyEquivalent: "")
+        png.target = self
+        png.state = settings.png ? .on : .off
+        sub.addItem(png)
+        item.submenu = sub
+        return item
+    }
+
+    @objc private func menuPickLimit(_ sender: NSMenuItem) {
+        if settings.maxKB != sender.tag { settings.maxKB = sender.tag }
+        if settings.png { settings.png = false }
+    }
+
+    @objc private func menuPickPng() {
+        if !settings.png { settings.png = true }
     }
 
     // A short delay lets the menu close before the screen is frozen.

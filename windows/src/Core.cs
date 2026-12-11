@@ -430,6 +430,9 @@ namespace LiteCap
         static readonly Hotkey OldFull = new Hotkey(Native.MOD_CONTROL | Native.MOD_ALT, Keys.F);
         const int HotkeyVersion = 5;
 
+        // Size limits offered in the tray menu's one-click switch. Any other value set in Settings is kept.
+        public static readonly int[] LimitPresets = { 50, 100, 200, 500 };
+
         public int MaxKB = 100;              // hard limit for JPG; output is always strictly smaller
         public bool Png = false;             // PNG is lossless and has no size limit
         public bool AdjustSelection = true;  // after dragging, allow move/resize before confirming

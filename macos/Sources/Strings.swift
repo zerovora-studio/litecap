@@ -42,6 +42,9 @@ enum L {
         "settings_menu": ("设置…", "Settings…"),
         "quit": ("退出轻截", "Quit LiteCap"),
         "header": ("JPG < {0} KB", "JPG < {0} KB"),
+        "menu_limit_value": ("大小上限：{0}", "Size limit: {0}"),
+        "limit_item": ("{0} KB", "{0} KB"),
+        "limit_png": ("PNG（无损，不限大小）", "PNG (lossless, no limit)"),
 
         // Permission
         "perm_title": ("需要“屏幕录制”权限", "Screen Recording permission needed"),
