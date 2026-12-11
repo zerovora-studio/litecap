@@ -692,15 +692,15 @@ namespace LiteCap
         {
             Bitmap part = null;
             bool ocr = false, pin = false;
-            Point where = Point.Empty;
-            try { part = Grab(mode, out ocr, out pin, out where); }
+            Point origin = Point.Empty;
+            try { part = Grab(mode, out ocr, out pin, out origin); }
             catch (Exception ex) { ShowError(ex); }
             if (part == null) { busy = false; return; }
             if (pin)
             {
                 // Pinned images stay in memory only: no file, no clipboard, no size limit involved.
                 busy = false;
-                try { PinForm.Open(part, where); }
+                try { PinForm.Open(part, origin); }
                 catch (Exception ex) { part.Dispose(); ShowError(ex); }
             }
             else if (ocr) RunOcr(part);
@@ -738,12 +738,12 @@ namespace LiteCap
             else work(null);
         }
 
-        // `where` is the screen position of the captured area, so a pinned image opens right on top of it.
-        Bitmap Grab(CaptureMode mode, out bool ocr, out bool pin, out Point where)
+        // `origin` is the screen position of the captured area, so a pinned image opens right on top of it.
+        Bitmap Grab(CaptureMode mode, out bool ocr, out bool pin, out Point origin)
         {
             ocr = false;
             pin = false;
-            where = Point.Empty;
+            origin = Point.Empty;
             Rectangle vs = SystemInformation.VirtualScreen;
             List<Rectangle> windows = mode == CaptureMode.FullScreen ? null : Native.GetVisibleWindowRects();
 
@@ -766,7 +766,7 @@ namespace LiteCap
                     }
                 }
                 if (crop.Width < 2 || crop.Height < 2) return null;
-                where = new Point(vs.Left + crop.X, vs.Top + crop.Y);
+                origin = new Point(vs.Left + crop.X, vs.Top + crop.Y);
 
                 Bitmap part = screen.Clone(crop, PixelFormat.Format24bppRgb);
                 // Text recognition reads the clean, uncompressed pixels without annotations.
