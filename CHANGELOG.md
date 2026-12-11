@@ -5,6 +5,7 @@ All notable changes to LiteCap are documented here. The project follows [Semanti
 ## [Unreleased]
 
 - **Size limit in the tray / menu bar**: switch between 50, 100, 200 and 500 KB, or PNG, in one click from the new **Size limit** submenu. The current choice is ticked and kept, like the setting in Settings.
+- **Settings**: the size-limit shortcuts now include 500 KB.
 - **Pin to screen**: in the editor, press `F` or the pin button to keep the selection floating on top of other windows, right where it was. Drag to move; resize with the mouse wheel (pinch on a trackpad) or the bottom-right corner; double-click, `Esc` or the × button closes it; right-click for Actual size and Close all. A pinned image is not saved or copied, and nothing leaves your computer.
 
 ## [1.2.0] — 2026-12-09

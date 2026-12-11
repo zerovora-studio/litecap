@@ -219,14 +219,12 @@ struct OutputTab: View {
                     RowLabel(icon: "doc.zipper", title: L.t("limit"), desc: L.t("limit_desc"))
                     Spacer()
                     Picker("", selection: $s.maxKB) {
-                        Text("50").tag(50)
-                        Text("100").tag(100)
-                        Text("200").tag(200)
-                        if ![50, 100, 200].contains(s.maxKB) { Text("\(s.maxKB)").tag(s.maxKB) }
+                        ForEach(AppSettings.limitPresets, id: \.self) { kb in Text("\(kb)").tag(kb) }
+                        if !AppSettings.limitPresets.contains(s.maxKB) { Text("\(s.maxKB)").tag(s.maxKB) }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
-                    .frame(width: 180)
+                    .frame(width: 220)
                     TextField("", value: $s.maxKB, format: .number)
                         .frame(width: 60)
                         .multilineTextAlignment(.center)

@@ -330,7 +330,7 @@ namespace LiteCap
             Label unit = MakeLabel("KB", fBody, Ui.InkSoft, Ui.Surface);
             card.Controls.Add(unit);
             unit.Location = new Point(contentW - pad - unit.PreferredWidth, ly + (rowH - unit.PreferredHeight) / 2);
-            fbKB.Bounds = new Rectangle(unit.Left - Ui.Px(8) - Ui.Px(76), ly + (rowH - Ui.Px(36)) / 2, Ui.Px(76), Ui.Px(36));
+            fbKB.Bounds = new Rectangle(unit.Left - Ui.Px(8) - Ui.Px(68), ly + (rowH - Ui.Px(36)) / 2, Ui.Px(68), Ui.Px(36));
             fbKB.Box.Text = draft.Kb;
             fbKB.Box.TextAlign = HorizontalAlignment.Center;
             fbKB.Box.MaxLength = 5;
@@ -338,12 +338,13 @@ namespace LiteCap
             fbKB.Box.TextChanged += delegate { SyncChips(); };
             card.Controls.Add(fbKB);
             int cx = fbKB.Left - Ui.Px(12);
-            foreach (string v in new string[] { "200", "100", "50" })
+            for (int i = Settings.LimitPresets.Length - 1; i >= 0; i--)
             {
-                FlatButton chip = SmallButton(v, Ui.Px(50));
+                string v = Settings.LimitPresets[i].ToString();
+                FlatButton chip = SmallButton(v, Ui.Px(44));
                 cx -= chip.Width;
                 chip.Location = new Point(cx, ly + (rowH - chip.Height) / 2);
-                cx -= Ui.Px(6);
+                cx -= Ui.Px(5);
                 string val = v;
                 chip.Click += delegate { fbKB.Box.Text = val; };
                 card.Controls.Add(chip);
