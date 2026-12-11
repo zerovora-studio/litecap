@@ -314,18 +314,24 @@ struct GeneralTab: View {
 struct KeysTab: View {
     private let keys: [(String, String)] = [
         ("R", "k_rect"), ("E", "k_ellipse"), ("A", "k_arrow"), ("P", "k_pen"), ("H", "k_marker"), ("T", "k_text"),
-        ("M", "k_mosaic"), ("1 2 3", "k_size"), ("⌘Z", "k_undo"), ("O", "k_ocr"), ("↩", "k_done"), ("⎋", "k_cancel")]
+        ("M", "k_mosaic"), ("1 2 3", "k_size"), ("⌘Z", "k_undo"), ("O", "k_ocr"), ("F", "k_pin"), ("↩", "k_done"),
+        ("⎋", "k_cancel")]
+
+    // Two columns: the first half of the list on the left, the rest on the right.
+    private var rows: Int { return (keys.count + 1) / 2 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L.t("keys_sub")).font(.system(size: 12)).foregroundColor(.secondary)
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
-                ForEach(0..<6, id: \.self) { r in
+                ForEach(0..<rows, id: \.self) { r in
                     GridRow {
                         keycap(keys[r].0)
                         Text(L.t(keys[r].1)).frame(width: 140, alignment: .leading)
-                        keycap(keys[r + 6].0)
-                        Text(L.t(keys[r + 6].1))
+                        if r + rows < keys.count {
+                            keycap(keys[r + rows].0)
+                            Text(L.t(keys[r + rows].1))
+                        }
                     }
                 }
             }

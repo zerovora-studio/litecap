@@ -691,11 +691,19 @@ namespace LiteCap
         void Deliver(CaptureMode mode)
         {
             Bitmap part = null;
-            bool ocr = false;
-            try { part = Grab(mode, out ocr); }
+            bool ocr = false, pin = false;
+            Point where = Point.Empty;
+            try { part = Grab(mode, out ocr, out pin, out where); }
             catch (Exception ex) { ShowError(ex); }
             if (part == null) { busy = false; return; }
-            if (ocr) RunOcr(part);
+            if (pin)
+            {
+                // Pinned images stay in memory only: no file, no clipboard, no size limit involved.
+                busy = false;
+                try { PinForm.Open(part, where); }
+                catch (Exception ex) { part.Dispose(); ShowError(ex); }
+            }
+            else if (ocr) RunOcr(part);
             else EncodeAsync(part);
         }
 
@@ -730,9 +738,12 @@ namespace LiteCap
             else work(null);
         }
 
-        Bitmap Grab(CaptureMode mode, out bool ocr)
+        // `where` is the screen position of the captured area, so a pinned image opens right on top of it.
+        Bitmap Grab(CaptureMode mode, out bool ocr, out bool pin, out Point where)
         {
             ocr = false;
+            pin = false;
+            where = Point.Empty;
             Rectangle vs = SystemInformation.VirtualScreen;
             List<Rectangle> windows = mode == CaptureMode.FullScreen ? null : Native.GetVisibleWindowRects();
 
@@ -751,9 +762,11 @@ namespace LiteCap
                         crop = ov.Result;
                         shapes = ov.Shapes;
                         ocr = ov.OcrRequested;
+                        pin = ov.PinRequested && !ocr;
                     }
                 }
                 if (crop.Width < 2 || crop.Height < 2) return null;
+                where = new Point(vs.Left + crop.X, vs.Top + crop.Y);
 
                 Bitmap part = screen.Clone(crop, PixelFormat.Format24bppRgb);
                 // Text recognition reads the clean, uncompressed pixels without annotations.

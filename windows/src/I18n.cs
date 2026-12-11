@@ -124,6 +124,10 @@ namespace LiteCap
             A("tip_Text", "文字  T", "Text  T");
             A("tip_Mosaic", "马赛克  M", "Mosaic  M");
             A("tip_undo", "撤销  Ctrl+Z", "Undo  Ctrl+Z");
+            A("tip_pin", "钉在屏幕上  F", "Pin to screen  F");
+            A("pin_actual", "原始大小", "Actual size");
+            A("pin_close", "关闭", "Close");
+            A("pin_close_all", "关闭所有钉图", "Close all pinned images");
             A("tip_cancel", "取消  Esc", "Cancel  Esc");
             A("tip_done", "完成并复制  Enter / 双击", "Done & copy  Enter / double-click");
             A("done", "完成", "Done");
@@ -178,6 +182,7 @@ namespace LiteCap
             A("k_marker", "荧光笔", "Highlighter");
             A("k_text", "文字", "Text");
             A("k_mosaic", "马赛克", "Mosaic");
+            A("k_pin", "钉在屏幕上", "Pin to screen");
             A("k_size", "粗细 / 字号", "Size");
             A("k_undo", "撤销", "Undo");
             A("k_done", "完成并复制", "Done & copy");

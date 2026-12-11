@@ -219,6 +219,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self = self else { return }
             self.session = nil
             guard let r = result else { self.busy = false; return }
+            if r.pin {
+                // Pinned images stay in memory only: no file, no clipboard, no size limit involved.
+                PinWindow.open(image: r.image, frame: r.frame)
+                self.busy = false
+                return
+            }
             self.deliver(r.image, ocr: r.ocr)
         }
         session = s

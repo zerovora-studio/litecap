@@ -6,6 +6,8 @@ import AppKit
 struct SessionResult {
     let image: CGImage      // cropped pixels (annotations included unless OCR)
     let ocr: Bool
+    let pin: Bool           // keep it on screen as a pinned image instead of saving it
+    let frame: CGRect       // where the area was, in screen coordinates (points, bottom-left origin)
 }
 
 final class CaptureSession {
@@ -45,11 +47,18 @@ final class CaptureSession {
         for v in views where v !== view { v.resetToIdle() }
     }
 
-    func finish(view: OverlayView, rect: CGRect, shapes: [Shape], ocr: Bool) {
+    func finish(view: OverlayView, rect: CGRect, shapes: [Shape], ocr: Bool, pin: Bool = false) {
         guard !finished else { return }
         let image = render(view: view, rect: rect, shapes: ocr ? [] : shapes)
+        // The view is flipped (top-left origin); screen coordinates start at the bottom left.
+        let sf = view.shot.screen.frame
+        let frame = CGRect(x: sf.minX + rect.minX, y: sf.maxY - rect.maxY, width: rect.width, height: rect.height)
         close()
-        if let img = image { completion(SessionResult(image: img, ocr: ocr)) } else { completion(nil) }
+        if let img = image {
+            completion(SessionResult(image: img, ocr: ocr, pin: pin && !ocr, frame: frame))
+        } else {
+            completion(nil)
+        }
     }
 
     func cancel() {
@@ -263,7 +272,7 @@ final class OverlayView: NSView, NSTextFieldDelegate {
         let doneW = max(84, (L.t("done") as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 13, weight: .semibold)]).width + 46)
         let H = bs + pad * 2
         let count = CGFloat(OverlayView.tools.count)
-        let W = pad + count * bs + (count - 1) * gap + sep + bs + gap + bs + sep + bs + gap * 2 + doneW + pad
+        let W = pad + count * bs + (count - 1) * gap + sep + bs + gap + bs + gap + bs + sep + bs + gap * 2 + doneW + pad
         let showSub = tool != .off
         let dot: CGFloat = 28, sw: CGFloat = 22, swGap: CGFloat = 5, subH: CGFloat = 38
         let palette = CGFloat(OverlayView.palette.count)
@@ -294,6 +303,8 @@ final class OverlayView: NSView, NSTextFieldDelegate {
         buttons.append(Btn(id: "undo", rect: CGRect(x: bx, y: by, width: bs, height: bs), tip: L.t("tip_undo")))
         bx += bs + gap
         buttons.append(Btn(id: "ocr", rect: CGRect(x: bx, y: by, width: bs, height: bs), tip: L.t("tip_ocr")))
+        bx += bs + gap
+        buttons.append(Btn(id: "pin", rect: CGRect(x: bx, y: by, width: bs, height: bs), tip: L.t("tip_pin")))
         bx += bs + sep
         buttons.append(Btn(id: "cancel", rect: CGRect(x: bx, y: by, width: bs, height: bs), tip: L.t("tip_cancel")))
         bx += bs + gap * 2
@@ -544,16 +555,17 @@ final class OverlayView: NSView, NSTextFieldDelegate {
                 else if isHover { OverlayView.barSoft.setFill(); NSBezierPath(roundedRect: b.rect, xRadius: 7, yRadius: 7).fill() }
                 let sym = OverlayView.tools.first(where: { $0.0.rawValue == name })?.1 ?? "square"
                 drawSymbol(sym, in: b.rect, color: active ? .white : OverlayView.textMain)
-            } else if b.id == "undo" || b.id == "ocr" || b.id == "cancel" {
+            } else if b.id == "undo" || b.id == "ocr" || b.id == "pin" || b.id == "cancel" {
                 if isHover {
                     (b.id == "cancel" ? NSColor(srgbRed: 0.94, green: 0.27, blue: 0.27, alpha: 0.3) : OverlayView.barSoft).setFill()
                     NSBezierPath(roundedRect: b.rect, xRadius: 7, yRadius: 7).fill()
                 }
-                let name = b.id == "undo" ? "arrow.uturn.backward" : (b.id == "ocr" ? "text.viewfinder" : "xmark")
+                let names = ["undo": "arrow.uturn.backward", "ocr": "text.viewfinder", "pin": "pin"]
+                let name = names[b.id] ?? "xmark"
                 var c = OverlayView.textMain
                 if b.id == "undo" && shapes.isEmpty && editor == nil { c = OverlayView.textMain.withAlphaComponent(0.35) }
                 drawSymbol(name, in: b.rect, color: c)
-                if b.id != "ocr" {
+                if b.id == "undo" || b.id == "cancel" {
                     OverlayView.barLine.setStroke()
                     let l = NSBezierPath()
                     l.move(to: CGPoint(x: b.rect.minX - 7, y: sepTop))
@@ -715,6 +727,7 @@ final class OverlayView: NSView, NSTextFieldDelegate {
             setTool(tool == t ? Tool.off : t)
         } else if id == "undo" { undo() }
         else if id == "ocr" { finish(ocr: true) }
+        else if id == "pin" { finish(ocr: false, pin: true) }
         else if id == "cancel" { session?.cancel() }
         else if id == "done" { finish(ocr: false) }
         else if id.hasPrefix("size:") {
@@ -728,11 +741,11 @@ final class OverlayView: NSView, NSTextFieldDelegate {
         }
     }
 
-    private func finish(ocr: Bool) {
+    private func finish(ocr: Bool, pin: Bool = false) {
         commitText()
         let r = sel.intersection(full)
         if r.width < 2 || r.height < 2 { return }
-        session?.finish(view: self, rect: r, shapes: shapes, ocr: ocr || ocrMode)
+        session?.finish(view: self, rect: r, shapes: shapes, ocr: ocr || ocrMode, pin: pin)
     }
 
     private func enterAdjusting(_ r: CGRect) {
@@ -897,6 +910,7 @@ final class OverlayView: NSView, NSTextFieldDelegate {
             let map: [String: Tool] = ["r": .rect, "e": .ellipse, "a": .arrow, "p": .pen, "h": .marker, "t": .text, "m": .mosaic]
             if let t = map[ch] { setTool(tool == t ? Tool.off : t); return }
             if ch == "o" { finish(ocr: true); return }
+            if ch == "f" { finish(ocr: false, pin: true); return }
             if tool != .off, let n = Int(ch), n >= 1 && n <= 3 { onButton("size:\(n - 1)"); return }
         }
         if tool == .off {

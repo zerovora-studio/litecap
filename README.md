@@ -34,6 +34,7 @@
 - **Copied as a file**: paste straight into email, chat or upload forms.
 - **Region or full screen**: drag an area, click a window, or capture the whole screen; a 3-second delay is available.
 - **Annotate**: rectangle, ellipse, arrow, pen, highlighter, text, mosaic; 8 colours, 3 sizes, undo.
+- **Pin to screen**: keep a capture floating on top of other windows while you work; drag it, resize it, double-click to close.
 - **Offline OCR and translation**: recognize text and translate it between Chinese and English, on your computer.
 - English and Chinese interface.
 
@@ -57,9 +58,10 @@ LiteCap updates itself: when a new version is out it offers "Update Now" (or use
 | Full screen | `Ctrl+2` | `⌘2` |
 | Recognize text | `Ctrl+3` | `⌘3` |
 | Region in 3 seconds | tray menu | menu bar |
+| Switch size limit (50 / 100 / 200 / 500 KB or PNG) | tray menu → Size limit | menu bar → Size limit |
 
-**Editor:** `R` rectangle · `E` ellipse · `A` arrow · `P` pen · `H` highlighter · `T` text · `M` mosaic · `1/2/3` size · `Ctrl/⌘+Z` undo · `O` recognize text.
-`Enter` finishes, `Esc` cancels. Screenshots are saved to `Pictures/LiteCap`; hotkeys, size limit and folder are in **Settings**.
+**Editor:** `R` rectangle · `E` ellipse · `A` arrow · `P` pen · `H` highlighter · `T` text · `M` mosaic · `1/2/3` size · `Ctrl/⌘+Z` undo · `O` recognize text · `F` pin to screen.
+`Enter` finishes, `Esc` cancels. A pinned image moves by dragging and resizes with the mouse wheel or its bottom-right corner; double-click or `Esc` closes it. Screenshots are saved to `Pictures/LiteCap`; hotkeys, size limit and folder are in **Settings**.
 
 ## FAQ
 

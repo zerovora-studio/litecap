@@ -437,7 +437,7 @@ namespace LiteCap
                 new string[] { "R", "k_rect" }, new string[] { "E", "k_ellipse" }, new string[] { "A", "k_arrow" },
                 new string[] { "P", "k_pen" }, new string[] { "H", "k_marker" }, new string[] { "T", "k_text" },
                 new string[] { "M", "k_mosaic" }, new string[] { "1 2 3", "k_size" }, new string[] { "Ctrl+Z", "k_undo" },
-                new string[] { "Enter", "k_done" }, new string[] { L.T("key_right"), "k_right" }, new string[] { "Esc", "k_cancel" }, new string[] { "O", "k_ocr" } };
+                new string[] { "Enter", "k_done" }, new string[] { L.T("key_right"), "k_right" }, new string[] { "Esc", "k_cancel" }, new string[] { "O", "k_ocr" }, new string[] { "F", "k_pin" } };
             int rowH = Ui.Px(33), pad = Ui.Px(20), cols = 2;
             int rows = (keys.Length + cols - 1) / cols;
             Card card = NewCard(page, cardTop, rows * rowH + Ui.Px(16));
