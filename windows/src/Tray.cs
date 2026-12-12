@@ -455,7 +455,7 @@ namespace LiteCap
 
         void UpdateTrayText()
         {
-            tray.Text = settings.Png ? L.F("tray_tip_png", L.T("app")) : L.F("tray_tip", L.T("app"), settings.MaxKB);
+            if (tray != null) tray.Text = settings.Png ? L.F("tray_tip_png", L.T("app")) : L.F("tray_tip", L.T("app"), settings.MaxKB);
             if (header != null) header.Text = settings.Png ? L.F("header_png", L.T("app")) : L.F("header", L.T("app"), settings.MaxKB);
         }
 
@@ -477,6 +477,19 @@ namespace LiteCap
             miFull.ShortcutKeyDisplayString = settings.HkFull.Display.Replace(" ", "");
             miOcr.ShortcutKeyDisplayString = settings.HkOcr.Display.Replace(" ", "");
             return failed;
+        }
+
+        // For CI screenshots only: just the given settings, with no tray icon, hotkeys or file access.
+        TrayApp(Settings s) { settings = s; }
+
+        // For CI screenshots only: the real tray menu, built from `s`. `limit` is its Size limit item.
+        public static ContextMenuStrip PreviewMenu(Settings s, out ToolStripMenuItem limit)
+        {
+            TrayApp t = new TrayApp(s);
+            ContextMenuStrip m = t.BuildMenu();
+            t.UpdateTrayText();
+            limit = t.miLimit;
+            return m;
         }
 
         ContextMenuStrip BuildMenu()

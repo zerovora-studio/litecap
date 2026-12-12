@@ -71,6 +71,18 @@ namespace LiteCap
             tagTimer.Tick += delegate { tagTimer.Stop(); showTag = false; Invalidate(); };
         }
 
+        // For CI screenshots only: a pin off screen, drawn as if the mouse were over it.
+        public static PinForm Preview(Bitmap image)
+        {
+            PinForm f = new PinForm(image, new Point(-10000, -10000));
+            f.TopMost = false;
+            f.hover = true;
+            f.showTag = true;
+            return f;
+        }
+
+        public ContextMenuStrip PreviewMenu { get { return menu; } }
+
         static ToolStripMenuItem Item(string text, EventHandler onClick)
         {
             ToolStripMenuItem i = new ToolStripMenuItem(text);

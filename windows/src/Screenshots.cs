@@ -1,4 +1,5 @@
-// Renders the settings pages and the update window to PNG files, in English and Chinese.
+// Renders the settings pages, the update window, the tray menu and a pinned image to PNG files,
+// in English and Chinese.
 // Used by CI for review screenshots: LiteCap.exe --render-previews <dir>
 // Uses default settings only; never reads or writes the user's settings.
 
@@ -54,6 +55,99 @@ namespace LiteCap
                     u.Hide();
                 }
                 Updater.Preview(null);
+
+                Attempt(dir, "tray-" + lang, delegate { RenderTrayMenu(Path.Combine(dir, "tray-" + lang + ".png"), s); });
+                Attempt(dir, "pin-" + lang, delegate
+                {
+                    RenderPin(Path.Combine(dir, "settings-" + lang + "-output.png"), Path.Combine(dir, "pin-" + lang + ".png"));
+                });
+            }
+        }
+
+        // Menus and the pin need a real desktop; if one fails, keep the other screenshots and note why.
+        static void Attempt(string dir, string name, MethodInvoker render)
+        {
+            try { render(); }
+            catch (Exception ex) { File.WriteAllText(Path.Combine(dir, name + "-failed.txt"), ex.ToString()); }
+        }
+
+        // The tray menu with the Size limit submenu open and highlighted.
+        static void RenderTrayMenu(string path, Settings s)
+        {
+            ToolStripMenuItem limit;
+            using (ContextMenuStrip m = TrayApp.PreviewMenu(s, out limit))
+            {
+                m.Show(new Point(Ui.Px(40), Ui.Px(40)));
+                Application.DoEvents();
+                limit.Select();
+                limit.ShowDropDown();
+                Application.DoEvents();
+                ToolStripDropDown dd = limit.DropDown;
+                Compose(path, new Control[] { m, dd });
+                dd.Close();
+                m.Close();
+            }
+        }
+
+        // A pinned image (part of a settings screenshot) with the mouse over it and its right-click menu open.
+        static void RenderPin(string source, string path)
+        {
+            Bitmap img;
+            using (Bitmap src = new Bitmap(source))
+            {
+                Rectangle part = new Rectangle(0, 0, Math.Min(src.Width, Ui.Px(460)), Math.Min(src.Height, Ui.Px(260)));
+                img = src.Clone(part, src.PixelFormat);
+            }
+            using (PinForm pin = PinForm.Preview(img))
+            {
+                pin.Show();
+                Application.DoEvents();
+                ContextMenuStrip menu = pin.PreviewMenu;
+                menu.Show(new Point(Ui.Px(40), Ui.Px(40)));
+                Application.DoEvents();
+                // Draw the menu where a right-click near the middle of the pin would put it.
+                Rectangle p = new Rectangle(0, 0, pin.Width, pin.Height);
+                Rectangle mb = new Rectangle(p.Width / 2, p.Height / 3, menu.Width, menu.Height);
+                Rectangle all = Rectangle.Union(p, mb);
+                int pad = Ui.Px(20);
+                using (Bitmap canvas = new Bitmap(all.Width + pad * 2, all.Height + pad * 2))
+                {
+                    using (Graphics g = Graphics.FromImage(canvas))
+                    {
+                        g.Clear(Color.FromArgb(226, 232, 240));
+                        DrawControl(g, pin, pad, pad);
+                        DrawControl(g, menu, pad + mb.X, pad + mb.Y);
+                    }
+                    canvas.Save(path, ImageFormat.Png);
+                }
+                menu.Close();
+                pin.Hide();
+            }
+        }
+
+        // Draws the shown controls at their screen positions relative to each other, on a plain background.
+        static void Compose(string path, Control[] parts)
+        {
+            Rectangle all = parts[0].Bounds;
+            foreach (Control c in parts) all = Rectangle.Union(all, c.Bounds);
+            int pad = Ui.Px(20);
+            using (Bitmap canvas = new Bitmap(all.Width + pad * 2, all.Height + pad * 2))
+            {
+                using (Graphics g = Graphics.FromImage(canvas))
+                {
+                    g.Clear(Color.FromArgb(226, 232, 240));
+                    foreach (Control c in parts) DrawControl(g, c, c.Left - all.X + pad, c.Top - all.Y + pad);
+                }
+                canvas.Save(path, ImageFormat.Png);
+            }
+        }
+
+        static void DrawControl(Graphics g, Control c, int x, int y)
+        {
+            using (Bitmap b = new Bitmap(c.Width, c.Height))
+            {
+                c.DrawToBitmap(b, new Rectangle(0, 0, c.Width, c.Height));
+                g.DrawImage(b, x, y);
             }
         }
 
