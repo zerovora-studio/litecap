@@ -64,6 +64,7 @@ namespace LiteCap
 
         // True when the user asked for text recognition instead of an image.
         public bool OcrRequested;
+        public bool PinRequested;   // keep the selection on screen as a pinned image instead of saving it
         readonly bool ocrMode;
 
         public SelectOverlay(Bitmap shot, Rectangle vs, List<Rectangle> screenWindows, bool ocrMode, bool editable)
@@ -250,7 +251,7 @@ namespace LiteCap
             int bs = Ui.Px(34), gap = Ui.Px(2), pad = Ui.Px(6), sep = Ui.Px(13);
             int doneW = Math.Max(Ui.Px(84), TextRenderer.MeasureText(L.T("done"), btnFont).Width + Ui.Px(48));
             int H = bs + pad * 2;
-            int W = pad + ToolIds.Length * bs + (ToolIds.Length - 1) * gap + sep + bs + gap + bs + sep + bs + gap * 2 + doneW + pad;
+            int W = pad + ToolIds.Length * bs + (ToolIds.Length - 1) * gap + sep + bs + gap + bs + gap + bs + sep + bs + gap * 2 + doneW + pad;
 
             bool showSub = tool != Tool.None;
             int dot = Ui.Px(30), sw = Ui.Px(24), swGap = Ui.Px(5), subH = Ui.Px(40);
@@ -282,6 +283,8 @@ namespace LiteCap
             buttons.Add(new Btn("undo", new Rectangle(bx, by, bs, bs), L.T("tip_undo")));
             bx += bs + gap;
             buttons.Add(new Btn("ocr", new Rectangle(bx, by, bs, bs), L.T("tip_ocr")));
+            bx += bs + gap;
+            buttons.Add(new Btn("pin", new Rectangle(bx, by, bs, bs), L.T("tip_pin")));
             bx += bs + sep;
             buttons.Add(new Btn("cancel", new Rectangle(bx, by, bs, bs), L.T("tip_cancel")));
             bx += bs + gap * 2;
@@ -499,6 +502,11 @@ namespace LiteCap
                     if (isHover) Ui.FillRound(g, b.R, Ui.Px(7), Ui.BgSoft);
                     Icons.Draw(g, "ScanText", b.R, Ui.TextMain);
                 }
+                else if (b.Id == "pin")
+                {
+                    if (isHover) Ui.FillRound(g, b.R, Ui.Px(7), Ui.BgSoft);
+                    Icons.Draw(g, "Pin", b.R, Ui.TextMain);
+                }
                 else if (b.Id == "cancel")
                 {
                     if (isHover) Ui.FillRound(g, b.R, Ui.Px(7), Color.FromArgb(70, 239, 68, 68));
@@ -694,6 +702,7 @@ namespace LiteCap
             }
             else if (id == "undo") Undo();
             else if (id == "ocr") { OcrRequested = true; Finish(sel); }
+            else if (id == "pin") { PinRequested = true; Finish(sel); }
             else if (id == "cancel") CancelAll();
             else if (id == "done") Finish(sel);
             else if (id.StartsWith("size:")) SetSize(int.Parse(id.Substring(5)));
@@ -908,6 +917,7 @@ namespace LiteCap
 
             if (ctrl && k == Keys.Z) { Undo(); return true; }
             if (editable && !ctrl && k == Keys.O) { OcrRequested = true; Finish(sel); return true; }
+            if (editable && !ctrl && k == Keys.F) { PinRequested = true; Finish(sel); return true; }
             if (editable && !ctrl)
             {
                 Tool t = Tool.None;

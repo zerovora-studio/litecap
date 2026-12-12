@@ -244,6 +244,11 @@ namespace LiteCap
                     g.DrawLine(p, 8f, 12f, 16f, 12f);
                     g.DrawLine(p, 8f, 15f, 13f, 15f);
                     break;
+                case "Pin":
+                    g.DrawLine(p, 12, 17, 12, 21.5f);
+                    g.DrawLine(p, 7.5f, 3, 16.5f, 3);
+                    Lines(g, p, 9, 3, 9, 10, 5.5f, 13.5f, 5.5f, 17, 18.5f, 17, 18.5f, 13.5f, 15, 10, 15, 3);
+                    break;
                 case "Timer":
                     g.DrawEllipse(p, 4, 5, 16, 16);
                     Lines(g, p, 12, 9, 12, 13, 14.8f, 15.2f);

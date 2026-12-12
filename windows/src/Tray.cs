@@ -83,6 +83,9 @@ namespace LiteCap
         public override Color ImageMarginGradientEnd { get { return Ui.Surface; } }
         public override Color SeparatorDark { get { return Ui.Divider; } }
         public override Color SeparatorLight { get { return Ui.Surface; } }
+        public override Color CheckBackground { get { return Ui.BlueSoft; } }
+        public override Color CheckSelectedBackground { get { return Color.FromArgb(219, 231, 254); } }
+        public override Color CheckPressedBackground { get { return Color.FromArgb(219, 231, 254); } }
     }
 
     class MenuRenderer : ToolStripProfessionalRenderer
@@ -361,7 +364,7 @@ namespace LiteCap
         readonly HotkeyWindow hotkeys;
         readonly Icon appIcon;
         Settings settings;
-        ToolStripMenuItem miRegion, miFull, miOcr, miUpdate;
+        ToolStripMenuItem miRegion, miFull, miOcr, miUpdate, miLimit;
         ToolStripSeparator sepUpdate;
         ToolStripLabel header;
         bool busy;
@@ -452,7 +455,7 @@ namespace LiteCap
 
         void UpdateTrayText()
         {
-            tray.Text = settings.Png ? L.F("tray_tip_png", L.T("app")) : L.F("tray_tip", L.T("app"), settings.MaxKB);
+            if (tray != null) tray.Text = settings.Png ? L.F("tray_tip_png", L.T("app")) : L.F("tray_tip", L.T("app"), settings.MaxKB);
             if (header != null) header.Text = settings.Png ? L.F("header_png", L.T("app")) : L.F("header", L.T("app"), settings.MaxKB);
         }
 
@@ -474,6 +477,19 @@ namespace LiteCap
             miFull.ShortcutKeyDisplayString = settings.HkFull.Display.Replace(" ", "");
             miOcr.ShortcutKeyDisplayString = settings.HkOcr.Display.Replace(" ", "");
             return failed;
+        }
+
+        // For CI screenshots only: just the given settings, with no tray icon, hotkeys or file access.
+        TrayApp(Settings s) { settings = s; }
+
+        // For CI screenshots only: the real tray menu, built from `s`. `limit` is its Size limit item.
+        public static ContextMenuStrip PreviewMenu(Settings s, out ToolStripMenuItem limit)
+        {
+            TrayApp t = new TrayApp(s);
+            ContextMenuStrip m = t.BuildMenu();
+            t.UpdateTrayText();
+            limit = t.miLimit;
+            return m;
         }
 
         ContextMenuStrip BuildMenu()
@@ -507,11 +523,18 @@ namespace LiteCap
             m.Items.Add(miOcr);
             m.Items.Add(Item(L.T("delay"), "Timer", delegate { StartDelayed(); }));
             m.Items.Add(new ToolStripSeparator());
+            miLimit = Item(L.T("menu_limit"), "Sliders", null);
+            miLimit.DropDown = BuildLimitMenu();
+            m.Items.Add(miLimit);
             m.Items.Add(Item(L.T("open_folder"), "Folder", delegate { OpenFolder(); }));
             m.Items.Add(Item(L.T("settings_menu"), "Gear", delegate { OpenSettings(); }));
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(Item(L.T("exit"), "Exit", delegate { ExitThread(); }));
             SyncUpdateItem();
+            SyncLimitItem();
+            // The settings window works on its own copy of the settings and would overwrite a change
+            // made here, so the quick switch is unavailable while it is open.
+            m.Opening += delegate { miLimit.Enabled = settingsForm == null; };
             return m;
         }
 
@@ -520,8 +543,71 @@ namespace LiteCap
             ToolStripMenuItem i = new ToolStripMenuItem(text);
             i.Image = Icons.Make(icon, Ui.Px(18), Ui.IconInk);
             i.Padding = new Padding(0, Ui.Px(3), 0, Ui.Px(3));
-            i.Click += onClick;
+            if (onClick != null) i.Click += onClick;
             return i;
+        }
+
+        // ---------------- size limit quick switch ----------------
+
+        // Submenu with the preset JPG limits (plus the current one if it was set to another value in
+        // Settings) and PNG. Picking a limit also switches the format to JPG, since only JPG has a limit.
+        ToolStripDropDownMenu BuildLimitMenu()
+        {
+            ToolStripDropDownMenu dd = new ToolStripDropDownMenu();
+            dd.Renderer = new MenuRenderer();
+            dd.Font = Ui.F(13.5f, FontStyle.Regular);
+            dd.BackColor = Ui.Surface;
+            dd.ShowImageMargin = false;
+            dd.ShowCheckMargin = true;
+
+            List<int> limits = new List<int>(Settings.LimitPresets);
+            if (!limits.Contains(settings.MaxKB)) limits.Add(settings.MaxKB);
+            limits.Sort();
+            foreach (int kb in limits)
+            {
+                int value = kb;
+                ToolStripMenuItem i = new ToolStripMenuItem(L.F("limit_item", value));
+                i.Padding = new Padding(0, Ui.Px(3), 0, Ui.Px(3));
+                i.Tag = value;
+                i.Click += delegate { SetOutput(value, false); };
+                dd.Items.Add(i);
+            }
+            dd.Items.Add(new ToolStripSeparator());
+            ToolStripMenuItem png = new ToolStripMenuItem(L.T("limit_png"));
+            png.Padding = new Padding(0, Ui.Px(3), 0, Ui.Px(3));
+            png.Tag = -1;
+            png.Click += delegate { SetOutput(settings.MaxKB, true); };
+            dd.Items.Add(png);
+            return dd;
+        }
+
+        // Ticks the current choice and shows it next to the "Size limit" item.
+        void SyncLimitItem()
+        {
+            if (miLimit == null) return;
+            miLimit.ShortcutKeyDisplayString = settings.Png ? "PNG" : L.F("limit_item", settings.MaxKB);
+            foreach (ToolStripItem it in miLimit.DropDownItems)
+            {
+                ToolStripMenuItem mi = it as ToolStripMenuItem;
+                if (mi == null || !(mi.Tag is int)) continue;
+                int v = (int)mi.Tag;
+                mi.Checked = v < 0 ? settings.Png : !settings.Png && settings.MaxKB == v;
+            }
+        }
+
+        void SetOutput(int kb, bool png)
+        {
+            if (settingsForm != null) return;
+            if (settings.MaxKB == kb && settings.Png == png) return;
+            // A capture being encoded keeps the settings object it started with, so swap in a copy
+            // instead of changing that one.
+            Settings next = settings.Clone();
+            next.MaxKB = kb;
+            next.Png = png;
+            next.Save();
+            settings = next;
+            SyncLimitItem();
+            UpdateTrayText();
         }
 
         void OnHotkey(int id)
@@ -618,11 +704,19 @@ namespace LiteCap
         void Deliver(CaptureMode mode)
         {
             Bitmap part = null;
-            bool ocr = false;
-            try { part = Grab(mode, out ocr); }
+            bool ocr = false, pin = false;
+            Point origin = Point.Empty;
+            try { part = Grab(mode, out ocr, out pin, out origin); }
             catch (Exception ex) { ShowError(ex); }
             if (part == null) { busy = false; return; }
-            if (ocr) RunOcr(part);
+            if (pin)
+            {
+                // Pinned images stay in memory only: no file, no clipboard, no size limit involved.
+                busy = false;
+                try { PinForm.Open(part, origin); }
+                catch (Exception ex) { part.Dispose(); ShowError(ex); }
+            }
+            else if (ocr) RunOcr(part);
             else EncodeAsync(part);
         }
 
@@ -657,9 +751,12 @@ namespace LiteCap
             else work(null);
         }
 
-        Bitmap Grab(CaptureMode mode, out bool ocr)
+        // `origin` is the screen position of the captured area, so a pinned image opens right on top of it.
+        Bitmap Grab(CaptureMode mode, out bool ocr, out bool pin, out Point origin)
         {
             ocr = false;
+            pin = false;
+            origin = Point.Empty;
             Rectangle vs = SystemInformation.VirtualScreen;
             List<Rectangle> windows = mode == CaptureMode.FullScreen ? null : Native.GetVisibleWindowRects();
 
@@ -678,9 +775,11 @@ namespace LiteCap
                         crop = ov.Result;
                         shapes = ov.Shapes;
                         ocr = ov.OcrRequested;
+                        pin = ov.PinRequested && !ocr;
                     }
                 }
                 if (crop.Width < 2 || crop.Height < 2) return null;
+                origin = new Point(vs.Left + crop.X, vs.Top + crop.Y);
 
                 Bitmap part = screen.Clone(crop, PixelFormat.Format24bppRgb);
                 // Text recognition reads the clean, uncompressed pixels without annotations.

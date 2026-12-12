@@ -42,6 +42,9 @@ enum L {
         "settings_menu": ("设置…", "Settings…"),
         "quit": ("退出轻截", "Quit LiteCap"),
         "header": ("JPG < {0} KB", "JPG < {0} KB"),
+        "menu_limit_value": ("大小上限：{0}", "Size limit: {0}"),
+        "limit_item": ("{0} KB", "{0} KB"),
+        "limit_png": ("PNG（无损，不限大小）", "PNG (lossless, no limit)"),
 
         // Permission
         "perm_title": ("需要“屏幕录制”权限", "Screen Recording permission needed"),
@@ -65,6 +68,10 @@ enum L {
         "tip_mosaic": ("马赛克  M", "Mosaic  M"),
         "tip_undo": ("撤销  ⌘Z", "Undo  ⌘Z"),
         "tip_ocr": ("识别文字  O", "Recognize text  O"),
+        "tip_pin": ("钉在屏幕上  F", "Pin to screen  F"),
+        "pin_actual": ("原始大小", "Actual size"),
+        "pin_close": ("关闭", "Close"),
+        "pin_close_all": ("关闭所有钉图", "Close all pinned images"),
         "tip_cancel": ("取消  Esc", "Cancel  Esc"),
         "tip_done": ("完成并复制  Return / 双击", "Done & copy  Return / double-click"),
         "done": ("完成", "Done"),
@@ -177,6 +184,7 @@ enum L {
         "k_size": ("粗细 / 字号", "Size"),
         "k_undo": ("撤销", "Undo"),
         "k_ocr": ("识别文字", "Recognize text"),
+        "k_pin": ("钉在屏幕上", "Pin to screen"),
         "k_done": ("完成并复制", "Done & copy"),
         "k_cancel": ("取消截图", "Cancel"),
     ]
